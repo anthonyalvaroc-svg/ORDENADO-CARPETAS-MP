@@ -29,10 +29,12 @@ except ImportError:
 
 st.set_page_config(page_title="Ordenador Telecom IA", page_icon="📡", layout="wide")
 
+# Modelos ordenados por estabilidad y velocidad en Google AI Studio
 MODELOS_PERMITIDOS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
     "gemini-3.5-flash",
-    "gemini-3.8-flash",
-    "gemini-2.5-flash"
+    "gemini-3.8-flash"
 ]
 
 CARPETAS_DESTINO = [
@@ -44,67 +46,67 @@ CARPETAS_DESTINO = [
 
 ESTRUCTURA = {
     "3. MANTENIMIENTO PREVENTIVO": [
-        "1. Personal con EPPs & Equipos utilizados | FOTO DE PERSONAL CON EPPS Y CHARLA DE 5 MINUTOS, EQUIPOS UTILIZADOS, TELUROMETRO, PINZA, DESARMADORES, BRUJULA, ETC.",
-        "2. Altura de torre | FOTO DE ARRIBA HACIA ABAJO, DE ABAJO HACIA ARRIBA. INCLUYE ALTURA TORRE + BASE, ROLDANA SUPERIOR E INFERIOR.",
-        "3. Medida de pedestal | FOTO PANORAMICA DE ALTURA, LARGO Y ANCHO DEL PEDESTAL CON WINCHA.",
-        "4. Limpieza de fanales | FOTOS LIMPIEZA DE FANALES Y FOTOCELDA.",
-        "5. Limpieza de pozos | FOTOS LIMPIEZA DE POZOS TIERRA, INCLUYE PINTADO.",
-        "6. Limpieza del site y Polimero | FOTOS DE LIMPIEZA DE PISOS, PAREDES, ESCALERILLA, BASTIDORES, POLIMERO O PVC EN TORRE.",
-        "7. Trabajo en contador | FOTOS PANORAMICA, LIMPIEZA Y MEDICION DE CONTADORES.",
-        "8. Aceitado en chapas y bisagras | FOTOS DE LIMPIEZA Y ACEITADO DE CHAPAS, BISAGRAS DE TODAS LAS PUERTAS EN SITE.",
-        "9. Validacion de diagrama unifilar de tableros | FOTOS DIBUJAR EN HOJA EL DIAGRAMA ACTUAL DESDE SUMINISTRO HACIA TABLEROS INCLUYE TODAS LAS LLAVES.",
-        "10. Prueba de espesor | FOTOS DE ESPESOR DE PINTURA Y GALVANIZADO EN VALOR mils EN VARIAS PARTES DE LA TORRE.",
-        "11. Prueba de adherencia | FOTOS DE CORTE, CINTA CERRADA, CINTA ABIERTA EN VARIAS PARTES DE LA TORRE.",
-        "12. Limpieza y engrase de BT | FOTOS ANTES, CON ESPATULA Y DESPUES ENGRASADO DE TODAS LAS BARRAS EN PISO Y TORRE.",
-        "13. Mantenimiento de tableros | FOTOS DE LIMPIEZA CON BROCHA Y TORQUE DE TODOS LOS TABLEROS EN LA ESTACION.",
-        "14. Medicion de tableros | FOTOS DE MEDICIONES DE AMPERIOS (R, S, T) Y VOLTAJE (RS, RT, ST) EN I.G. Y SALIDA DE EQUIPOS O TABLERO OPERADOR.",
-        "15. Limpieza de pedestal | FOTOS DE LIMPIEZA CON ESCOBA EN PEDESTAL Y BASE DE VIENTOS U ARRIOSTRES.",
-        "16. Mantenimiento y medidas de equipos en piso | FOTOS DE MANTENIMIENTO DE LIMPIEZA CON ESCOBA Y MEDICION CON WINCHA DE TODOS LOS EQUIPOS EN PISO (ANCHO, LARGO Y ALTURA).",
-        "17. Brujula | FOTOS DE BRUJULA Y ESCRITO CON PLUMON EL AZIMUT EN LA PATA DE TORRE.",
-        "18. GPS | FOTOS PANORAMICA Y DE CERCA A GPS EN BASE DE TORRE, QUE SE NOTE LAS COORDENADAS (GRADOS, MINUTOS Y SEGUNDOS).",
-        "19. Altura de edificio | ALTURA EDIFICIO, ALTURA PARAPETO, ALTURA ESCALERA AZOTEA.",
-        "20. Uso de nivel | FOTO PANORAMICA DE NIVEL EN MONTANTE DE TORRE, EN TORRE VENTADA, MASTIL Y AUTOSOPORTADA, MONOPOLO.",
-        "21. Aplicacion de spray | FOTO APLICACION EN ACCESORIOS DE LINEA DE VIDA, ACCESORIOS DE VIENTOS, GRAMPAS Y GRILLETES SI ESTAN OXIDADOS.",
-        "22. Soportes vacios en torre, mastil, altura y azimut | FOTOS PANORAMICA DE TUBO, FOTO DE MEDIDA DE TUBO, AZIMUT, ALTURA EJE DE TUBO DE TODOS LOS SOPORTES VACIOS.",
-        "23. Vistas de las cordenadas de cada arista del site | FOTOS PANORAMICA DE GPS EN CADA ESQUINA DE SALA EQUIPOS, ESCRIBIR CON PLUMON A, B, C, D.",
-        "24. Vistas de las medidas del perimetro del site | FOTOS PANORAMICA Y CERCA DE MEDIDA DE WINCHA DE ANCHO, LARGO Y ALTURA DE SALA DE EQUIPO.",
-        "25. Mantenimiento de ramas y hojas del monopolo | FOTOS DE LIMPIEZA DE OJOS Y CAMBIO DE CINTILLO DE HOJAS EN MIMETIZADO SI APLICA.",
-        "26. Mantenimiento de aires forzados y video de funcionamiento | FOTOS DE PANORAMICA, LIMPIEZA, PLACAS, MEDICION DE INYECTOR Y EXTRACTOR, FOTOS EXTERIOR DE EXTRACTOR Y LIMPIEZA REJILLA.",
-        "27. Altura soporte ocupados | FOTOS PANORAMICA DE ALTURA DE EJE DE SOPORTES OCUPADOS. ESCRIBIR QUE OPERADOR Y EQUIPO ESTA EN ESE SOPORTE.",
-        "28. Vista de Azotea | FOTOS PANORAMICA DE AZOTEA DE PROPIETARIO POR LOS 4 LADOS.",
-        "29. Vista de Limpieza exterior 4 lados | FOTOS DE LIMPIEZA EXTERIOR, LIMPIAR BASURA Y MALEZA 1 METRO Y MEDIO APROX. FOTOS DE ANTES Y DESPUES.",
-        "30. Fotos del mtto de video camara | FOTOS DE LIMPIEZA DE CAMARA, TORQUE TABLERO. REINICIAR CAMARA SI REQUIERE, VERIFICAR FUNCIONAMIENTO."
+        "1. Personal con EPPs & Equipos utilizados | Foto de personal tecnico en campo con EPPs puestos y charla de 5 minutos, o mostrando equipos y herramientas utilizadas (telurometro, pinza amperimetrica, desarmadores, brujula, etc.). NO hojas impresas escaneadas.",
+        "2. Altura de torre | Foto tomada de arriba hacia abajo o de abajo hacia arriba de la torre, incluyendo altura de torre + base, roldana superior e inferior.",
+        "3. Medida de pedestal | Foto panoramica midiendo altura, largo y ancho del pedestal de torre.",
+        "4. Limpieza de fanales | Fotos de limpieza de fanales de balizamiento y fotocelda.",
+        "5. Limpieza de pozos | Fotos de limpieza de pozos a tierra, incluye pintado del pozo o tapa.",
+        "6. Limpieza del site y Polimero | Fotos de limpieza de pisos, paredes, escalerilla, bastidores, polimero o PVC en torre.",
+        "7. Trabajo en contador | Fotos panoramica, limpieza y medicion de contadores electricos.",
+        "8. Aceitado en chapas y bisagras | Fotos de limpieza y aceitado de chapas y bisagras de todas las puertas en site.",
+        "9. Validacion de diagrama unifilar de tableros | Foto de dibujo hecho en hoja del diagrama unifilar actual desde suministro hacia tableros incluyendo todas las llaves termomagneticas.",
+        "10. Prueba de espesor | Fotos de medidor de espesor de pintura y galvanizado marcando valor en mils en varias partes de la torre.",
+        "11. Prueba de adherencia | Fotos de corte en cuadricula, cinta cerrada y cinta abierta sobre pintura en varias partes de la torre.",
+        "12. Limpieza y engrase de BT | Fotos del antes, raspado con espatula y despues engrasado de todas las barras de tierra en piso y torre.",
+        "13. Mantenimiento de tableros | Fotos de limpieza con brocha y torqueo de pernos/borneras de todos los tableros en la estacion.",
+        "14. Medicion de tableros | Fotos de mediciones con pinza de amperios (R, S, T) y voltaje (RS, RT, ST) en Interruptor General (I.G.) y salida de equipos o tablero operador.",
+        "15. Limpieza de pedestal | Fotos de limpieza con escoba en pedestal y base de vientos o arriostres.",
+        "16. Mantenimiento y medidas de equipos en piso | Fotos de mantenimiento de limpieza con escoba y medicion con wincha de todos los equipos en piso (ancho, largo y altura).",
+        "17. Brujula | Fotos de brujula en mano/pata y escrito con plumon el azimut en la pata de torre.",
+        "18. GPS | Fotos panoramica y de cerca a pantalla de GPS en base de torre donde se noten las coordenadas (grados, minutos y segundos).",
+        "19. Altura de edificio | Fotos midiendo altura de edificio, altura de parapeto y altura de escalera de azotea.",
+        "20. Uso de nivel | Foto panoramica de nivel de burbuja apoyado en montante de torre, torre ventada, mastil, autosoportada o monopolo.",
+        "21. Aplicacion de spray | Foto aplicando spray anticorrosivo en accesorios de linea de vida, accesorios de vientos, grampas y grilletes oxidados.",
+        "22. Soportes vacios en torre, mastil, altura y azimut | Fotos panoramica de tubo vacio, foto de medida de tubo, azimut y altura de eje de tubo de todos los soportes vacios.",
+        "23. Vistas de las cordenadas de cada arista del site | Fotos panoramica de GPS en cada esquina de sala de equipos, escribiendo con plumon las letras A, B, C, D.",
+        "24. Vistas de las medidas del perimetro del site | Fotos panoramica y de cerca de medida con wincha de ancho, largo y altura de sala de equipo.",
+        "25. Mantenimiento de ramas y hojas del monopolo | Fotos de limpieza de ojos y cambio de cintillo de hojas en monopolo mimetizado.",
+        "26. Mantenimiento de aires forzados y video de funcionamiento | Fotos de panoramica, limpieza, placas, medicion de inyector y extractor, fotos exterior de extractor y limpieza de rejilla.",
+        "27. Altura soporte ocupados | Fotos panoramica de altura de eje de soportes ocupados con texto escrito indicando que operador y equipo esta en ese soporte.",
+        "28. Vista de Azotea | Fotos panoramica de azotea de propietario por los 4 lados.",
+        "29. Vista de Limpieza exterior 4 lados | Fotos de limpieza exterior retirando basura y maleza a 1.5 metros aprox. Fotos de antes y despues.",
+        "30. Fotos del mtto de video camara | Fotos de limpieza de camara de seguridad, torque en tablero y verificacion de funcionamiento."
     ],
     "1. F17-CARPETA DE FOTOS": [
-        "1. Caminos | FOTOS CAMINOS, CALLES DESDE CUSTODIO HACIA SITE, INCLUYE CAMINATA HACIA CERRO.",
-        "2. Edificio & Cercos | FOTOS PANORAMICAS DEL EDIFICIO O SITE POR LOS 4 LADOS.",
-        "3. Medidor & Tableros & Contadores | FOTOS PANORAMICAS DE LOS TABLEROS, SUMINISTROS Y CONTADORES.",
-        "4. Accesos & Puertas | FOTOS DE ACCESO A EDIFICIO, PUERTAS, ESCALERAS INCLUYE LLAVES O CANDADOS.",
-        "5. Base de torre & Linea de Vida | FOTOS DE PEDESTAL DE TORRE Y BASE DE VIENTOS O ARRIOSTRES POR LOS 4 LADOS.",
-        "6. Equipos en piso & Losas | FOTOS PANORAMICOS DE GABINETES INCLUYE PLATAFORMA, MODULOS, GPS EN PISO.",
-        "7. Sistema de puesta a tierra | FOTOS DE BARRAS EN PISO Y TORRE. CABLE DE BAJADA DE ATERRAMIENTO. PARARAYO Y CABLE DE BAJADA. POZOS TIERRA LIMPIEZA Y MEDICIONES.",
-        "8. Portacables & Escalerillas rack | FOTOS DE ESCALERILLA EN PISO Y TORRE.",
-        "9. Sistema de balizamiento | FOTOS DE FANALES, FOTOCELDA, CABLE VULCANIZADO, LIMPIEZA DE FANALES Y PRUEBA DE FUNCIONAMIENTO.",
-        "10. Equipos en torre | FOTOS PANORAMICO DE EQUIPOS, ETIQUETA, CABLES, INICIO Y FIN DE SOPORTES, MEDICION DE TUBO, ALTURA DE EQUIPO.",
-        "11. Vista encima de torre | FOTOS DE TORRES HACIA ABAJO POR LOS 4 LADOS.",
-        "12. Vista panoramica de torre | FOTOS PANORAMICO DE TORRE INCLUYE ZOOM DE AREA DE ROLDANA POR LOS 4 LADOS.",
-        "13. Vista de site general | FOTOS GENERALES, PISOS, PAREDES, EQUIPOS, LETRERO, LUMINARIAS, TOMACORRIENTES, TECHOS, SOPORTES.",
-        "14. Transformadores & Postes | FOTOS DE POSTES DE ACOMETIDA, FOTOS DE POSTE DE TRANSFORMADOR INCLUYE ZOOM A TRANSFORMADOR.",
-        "15. Vistas de 30 encima de torre cada foto SMB | FOTOS EN HORIZONTAL 12 FOTOS CADA 30 GRADOS, FOTOS BARRIDO 0 A 180 Y 180 A 360 (3 RONDAS).",
-        "16. Generadores | FOTOS DE GENERADORES, TANQUE COMBUSTIBLE, FOTOS DE AREA DE GENERADOR.",
-        "17. Estado de torre | FOTOS DE ANGULOS, PERNERIA Y PRUEBA DE TORQUE, ESTADO DE PINTURA. VERIFICAR CORROSION Y FALTANTES.",
-        "18. Vista panoramica de la estacion por dentro y fuera | FOTOS PANORAMICAS DE PAREDES POR DENTRO Y FUERA POR 4 LADOS.",
-        "19. Vista de ingreso de Fibra Optica, identificar Operador, abrir cajas de pase | FOTOS ETIQUETAR OPERADOR FIBRA OPTICA, FOTOS DE RECORRIDO, CAMARAS.",
-        "20. Diagrama Unifilar desde Medidor hasta tableros | DIBUJAR DIAGRAMA DE RECORRIDO DE SUMINISTRO ATP HACIA TABLERO ATP.",
-        "21. Diagrama Unifilar de Tableros | DIBUJAR DIAGRAMA DE RECORRIDO DE SUMINISTRO OPERADOR HACIA TABLERO OPERADOR.",
-        "22. Diagrama de traslado desde Provincia al site | ESCRIBIR EL RECORRIDO DE LA RUTA DESDE EL CUSTODIO HACIA EL SITE, ZONAS PUNTUALES Y TIEMPO.",
-        "23. Vista de concertina | FOTOS VERIFICAR CORROSION Y CORTADO DE CONCERTINA, INCLUYE REPARAR CONCERTINA. FOTO ANTES Y DESPUES.",
-        "24. Vista de buzones abiertos y cerrados | FOTOS DE BUZONES ABIERTO Y CERRADO, FIBRA OPTICA, LLAVE Y CANDADO, LIMPIEZA DE BUZONES.",
-        "25. Etiquetado de llaves y video de validacion | FOTOS DE LLAVES SUELTAS DEL MANOJO Y ETIQUETADO EN PISO. VIDEO FUNCIONAMIENTO DE LA LLAVE EN LA PUERTA PRINCIPAL DEL SITE.",
-        "26. Estado de polimero, pvc, persiana, radomo, etc | FOTOS PANORAMICA DE POLIMERO O PVC, PERNERIA, EMPALMES, PINTURA.",
-        "27. Vista de luminarias en poste, site, arqueta | FOTOS DE LUMINARIAS APAGADAS Y PRENDIDAS EN SALA EQUIPOS Y POSTE SI APLICA.",
-        "28. Fotos de gestion ambiental | FOTOS DE CHARLA Y PERSONAL CON EPPS, SENALIZACION Y GESTION DE RESIDUOS, USO DE EPPS DE TECNICO.",
-        "29. Fotos de cambio de bateria | FOTOS Y VIDEOS DE PROCESO DE CAMBIO DE BATERIA, MEDICION DE BATERIA. VIDEO FUNCIONAMIENTO DE CANDADO NUEVO."
+        "1. Caminos | Fotos de caminos, calles desde custodia hacia site, incluye caminata hacia cerro.",
+        "2. Edificio & Cercos | Fotos panoramicas del edificio, fachada o cerco perimetrico del site por los 4 lados.",
+        "3. Medidor & Tableros & Contadores | Fotos panoramicas generales de los tableros, suministros y contadores sin herramientas de intervencion.",
+        "4. Accesos & Puertas | Fotos de acceso a edificio, puertas, escaleras, incluye llaves o candados.",
+        "5. Base de torre & Linea de Vida | Fotos de pedestal de torre y base de vientos o arriostres por los 4 lados.",
+        "6. Equipos en piso & Losas | Fotos panoramicos de gabinetes en piso, incluye plataforma, losas, modulos y GPS en piso.",
+        "7. Sistema de puesta a tierra | Fotos de barras en piso y torre, cable de bajada de aterramiento, pararrayo y cable de bajada, pozos tierra y mediciones.",
+        "8. Portacables & Escalerillas rack | Fotos de escalerilla portacables en piso y torre.",
+        "9. Sistema de balizamiento | Fotos de fanales, fotocelda, cable vulcanizado y prueba de luz/funcionamiento.",
+        "10. Equipos en torre | Fotos panoramico de antenas o equipos en torre, etiqueta, cables, inicio y fin de soportes, medicion de tubo y altura de equipo.",
+        "11. Vista encima de torre | Fotos tomadas desde arriba de la torre hacia abajo por los 4 lados.",
+        "12. Vista panoramica de torre | Fotos panoramico completo de torre incluyendo zoom de area de roldana por los 4 lados.",
+        "13. Vista de site general | Fotos generales interiores de pisos, paredes, equipos, letrero, luminarias, tomacorrientes, techos y soportes.",
+        "14. Transformadores & Postes | Fotos de postes de acometida y fotos de poste de transformador electrico incluyendo zoom a transformador.",
+        "15. Vistas de 30 encima de torre cada foto SMB | Fotos panoramicas horizontales de horizonte tomadas desde arriba de torre (barrido cada 30 grados).",
+        "16. Generadores | Fotos de generadores electricos, tanque de combustible y area de generador.",
+        "17. Estado de torre | Fotos de cerca de angulos, perneria, prueba de torque, estado de pintura, verificando corrosion y faltantes en torre.",
+        "18. Vista panoramica de la estacion por dentro y fuera | Fotos panoramicas de paredes de la estacion por dentro y por fuera por los 4 lados.",
+        "19. Vista de ingreso de Fibra Optica, identificar Operador, abrir cajas de pase | Fotos de etiquetas de operador de fibra optica, cajas de pase abiertas, recorrido y camaras.",
+        "20. Diagrama Unifilar desde Medidor hasta tableros | Dibujo en hoja de diagrama de recorrido desde suministro ATP hacia tablero ATP.",
+        "21. Diagrama Unifilar de Tableros | Dibujo en hoja de diagrama de recorrido de suministro operador hacia tablero operador.",
+        "22. Diagrama de traslado desde Provincia al site | Foto de hoja escrita con el recorrido de la ruta desde el custodio hacia el site, zonas puntuales y tiempo.",
+        "23. Vista de concertina | Fotos verificando corrosion y cortes de alambre concertina, incluye reparacion antes y despues.",
+        "24. Vista de buzones abiertos y cerrados | Fotos de buzones de concreto en suelo abiertos y cerrados con fibra optica, llave, candado y limpieza.",
+        "25. Etiquetado de llaves y video de validacion | Fotos de llaves sueltas del manojo etiquetadas en el piso.",
+        "26. Estado de polimero, pvc, persiana, radomo, etc | Fotos panoramica de paneles de polimero o PVC, perneria, empalmes y pintura.",
+        "27. Vista de luminarias en poste, site, arqueta | Fotos de luminarias apagadas y prendidas en sala de equipos, poste o arqueta.",
+        "28. Fotos de gestion ambiental | Fotos de charla ambiental y personal con EPPs, senalizacion ambiental, tachos y gestion de residuos.",
+        "29. Fotos de cambio de bateria | Fotos de proceso de cambio de banco de baterias, medicion de bateria con multimetro y candado nuevo."
     ]
 }
 
@@ -113,47 +115,75 @@ EXTENSIONES_DIRECTO_MP = (
     ".mp4", ".mov", ".avi", ".mkv", ".wmv", ".3gp",
     ".pdf",
     ".xlsx", ".xls", ".xlsm", ".csv",
-    ".doc", ".docx"
+    ".docx", ".doc"
 )
+
+
+def parsear_api_keys(texto_keys):
+    if not texto_keys:
+        return []
+    raw = texto_keys.replace(",", "\n").replace(";", "\n").splitlines()
+    keys = []
+    for k in raw:
+        limpia = k.strip().strip('"').strip("'")
+        if limpia and limpia not in keys:
+            keys.append(limpia)
+    return keys
+
+
+class GestorClavesAPI:
+    def __init__(self, lista_keys):
+        self.keys = lista_keys
+        self.estados = {
+            i: {"activa": True, "motivo": "Lista", "usos": 0, "cooldown_hasta": 0.0}
+            for i in range(len(lista_keys))
+        }
+        self.indice_actual = 0
+        self.lock = threading.Lock()
+
+    def obtener_siguiente_key(self):
+        while True:
+            espera_minima = 0.0
+            with self.lock:
+                total = len(self.keys)
+                if total == 0:
+                    return None, None
+                ahora = time.time()
+
+                for offset in range(total):
+                    idx = (self.indice_actual + offset) % total
+                    info = self.estados[idx]
+                    if info["activa"]:
+                        if ahora >= info["cooldown_hasta"]:
+                            self.indice_actual = (idx + 1) % total
+                            info["usos"] += 1
+                            return idx, self.keys[idx]
+                        else:
+                            restante = info["cooldown_hasta"] - ahora
+                            if espera_minima == 0.0 or restante < espera_minima:
+                                espera_minima = restante
+
+                if espera_minima == 0.0:
+                    return None, None
+
+            time.sleep(min(espera_minima + 0.5, 10.0))
+
+    def pausar_temporalmente(self, idx, segundos=12):
+        with self.lock:
+            if idx in self.estados and self.estados[idx]["activa"]:
+                self.estados[idx]["cooldown_hasta"] = time.time() + segundos
+                self.estados[idx]["motivo"] = f"Pausa cuota ({segundos}s)"
+
+    def desactivar_key(self, idx, motivo):
+        with self.lock:
+            if idx in self.estados:
+                self.estados[idx]["activa"] = False
+                self.estados[idx]["motivo"] = motivo
 
 
 def normalizar_texto(texto):
     texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii")
     return " ".join(texto.lower().strip().split())
-
-
-def parsear_api_keys(texto_claves):
-    if not texto_claves:
-        return []
-    lineas = texto_claves.replace(",", "\n").replace(";", "\n").splitlines()
-    claves = []
-    for l in lineas:
-        c = l.strip()
-        if c and c not in claves:
-            claves.append(c)
-    return claves
-
-
-def probar_api_key(clave):
-    url_models = f"https://generativelanguage.googleapis.com/v1beta/models?key={clave.strip()}"
-    try:
-        resp = requests.get(url_models, timeout=12)
-        if resp.status_code == 200:
-            data = resp.json()
-            modelos_disp = [m.get("name", "").replace("models/", "") for m in data.get("models", [])]
-            compatibles = [m for m in MODELOS_PERMITIDOS if m in modelos_disp]
-            if compatibles:
-                return True, f"Activa (Modelos listos: {', '.join(compatibles)})"
-            return True, "Activa (Con acceso a Gemini)"
-        elif resp.status_code in (400, 401, 403):
-            return False, f"Clave inválida o sin permisos (HTTP {resp.status_code})"
-        elif resp.status_code == 429:
-            return False, "Cuota agotada temporalmente (HTTP 429)"
-        return False, f"Respuesta inesperada HTTP {resp.status_code}"
-    except requests.exceptions.Timeout:
-        return False, "Tiempo de espera agotado al conectar con Google"
-    except Exception as e:
-        return False, f"Error de conexión: {str(e)[:80]}"
 
 
 def crear_estructura_carpetas(carpeta_base):
@@ -211,24 +241,25 @@ def buscar_carpeta_destino(respuesta_ia, mapa_rutas, mapa_normalizado, mapa_subc
 
 def construir_prompt():
     opciones = [
-        "2. FORMATOS MP -> Foto escaneada o foto de hoja impresa/escrita de formatos de seguridad o gestion firmados: PETAR, ATS, SCTR, Check List de EPPs/herramientas, registro de asistencia de charla de 5 minutos o formatos administrativos. NO diagramas unifilares dibujados ni fotos de personas en campo."
+        "2. FORMATOS MP -> Hoja impresa, escaneada o escrita con formatos administrativos o de seguridad firmados (PETAR, ATS, SCTR, Check List de EPPs/herramientas, registro de asistencia de charla de 5 minutos). NO diagramas unifilares ni fotos de personas en campo."
     ]
     for padre, subs in ESTRUCTURA.items():
         for s in subs:
             nombre_ruta, criterio = [x.strip() for x in s.split(" | ", 1)]
             opciones.append(f"{padre}/{nombre_ruta} -> {criterio}")
     lista_texto = "\n".join(opciones)
+
     return (
-        "Eres un ingeniero supervisor experto en auditoria de mantenimiento preventivo e inspecciones F17 de estaciones base de telecomunicaciones.\n"
-        "Analiza la fotografia siguiendo estas REGLAS ESTRICTAS DE CLASIFICACION Y DESEMPATE:\n"
-        "1. REGLA DE INTERVENCION (3. MANTENIMIENTO PREVENTIVO): Si en la foto se ven manos, tecnicos trabajando, herramientas en uso (escoba, brocha, spray, espatula, pinza amperimetrica, telurometro, nivel de burbuja, brujula, wincha midiendo, medidor de espesor mils, cinta de adherencia) o texto escrito con plumon (azimut, letras A B C D, operador/equipo en soporte) -> clasificala dentro de '3. MANTENIMIENTO PREVENTIVO/...'.\n"
-        "2. REGLA DE INSPECCION PASIVA (1. F17-CARPETA DE FOTOS): Si la foto muestra el estado general, panoramica sin herramientas ni limpieza activa, etiqueta de fabrica, vistas de 30 grados desde arriba de torre, barrido de horizonte, caminos, concertina, buzones, luminarias o llaves sueltas en piso -> clasificala dentro de '1. F17-CARPETA DE FOTOS/...'.\n"
-        "3. REGLA DE DOCUMENTOS Y DIAGRAMAS: Si es formato administrativo impreso/firmado (PETAR, ATS, SCTR, Check List) -> '2. FORMATOS MP'. Si es un dibujo a mano alzada de circuito electrico o ruta de traslado -> elige la subcarpeta exacta de Diagrama Unifilar o Diagrama de traslado en '1. F17-CARPETA DE FOTOS' o '3. MANTENIMIENTO PREVENTIVO'.\n"
-        "4. EVITA 'REVISAR': Solo usa 'REVISAR' si la imagen es completamente negra, borrosa ilegible o ajena a telecomunicaciones.\n\n"
-        "LISTA DE RUTAS EXACTAS PERMITIDAS:\n"
+        "Eres un ingeniero supervisor de telecomunicaciones experto en auditorias de mantenimiento preventivo (MP) e inspecciones F17.\n"
+        "Analiza la fotografia y clasificala en UNA sola ruta exacta de la siguiente lista oficial:\n\n"
         f"{lista_texto}\n\n"
-        "Responde UNICAMENTE con un objeto JSON valido con exactamente estas dos claves:\n"
-        '{"analisis": "breve descripcion de 10 palabras de lo que ves en la foto", "ruta": "RUTA_EXACTA_DE_LA_LISTA"}'
+        "REGLAS ESTRICTAS DE DESEMPATE:\n"
+        "1. INTERVENCION vs INSPECCION PASIVA: Si ves manos, tecnicos, herramientas en uso (escoba, brocha, spray, espatula, pinza amperimetrica, telurometro, nivel de burbuja, brujula, wincha midiendo, medidor de espesor, cinta de adherencia) o texto escrito con plumon (azimut, letras A/B/C/D) -> va a '3. MANTENIMIENTO PREVENTIVO'.\n"
+        "2. VISTAS GENERALES: Si es una toma general, panoramica de torre/edificio/tablero/equipos sin manos ni herramientas ejecutando limpieza o medicion -> va a '1. F17-CARPETA DE FOTOS'.\n"
+        "3. DIAGRAMAS vs FORMATOS: Dibujos a mano alzada en hoja de recorridos electricos o rutas van a las subcarpetas de Diagrama en F17 o MP; formatos impresos firmados (PETAR, ATS, Check List) van a '2. FORMATOS MP'.\n"
+        "4. Responde UNICAMENTE en formato JSON valido con dos claves exactas: "
+        '{"analisis": "breve descripcion de lo que ves en 10 palabras", "ruta": "RUTA_EXACTA_DE_LA_LISTA"}. '
+        "Si realmente no corresponde a ninguna categoria, usa 'REVISAR' en el campo ruta."
     )
 
 
@@ -237,60 +268,34 @@ def preparar_imagen_base64(ruta_imagen):
         raise RuntimeError("Falta pillow-heif")
     with Image.open(ruta_imagen) as img:
         img = img.convert("RGB")
-        # 768x768 mantiene 258 tokens en Gemini (0 gasto extra) y permite leer textos, GPS, wincha y plumon
-        img.thumbnail((768, 768))
+        # 512px ligero para evitar timeouts de red en Streamlit Cloud
+        img.thumbnail((512, 512))
         buffer = io.BytesIO()
-        img.save(buffer, format="JPEG", quality=82)
+        img.save(buffer, format="JPEG", quality=75)
         return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
-class GestorClavesAPI:
-    def __init__(self, lista_claves):
-        self.claves = list(lista_claves)
-        self.indice = 0
-        self.agotadas = set()
-        self.lock = threading.Lock()
-
-    def obtener_siguiente(self):
-        with self.lock:
-            disponibles = [i for i in range(len(self.claves)) if i not in self.agotadas]
-            if not disponibles:
-                return None, None
-            for _ in range(len(self.claves)):
-                idx = self.indice % len(self.claves)
-                self.indice += 1
-                if idx not in self.agotadas:
-                    return idx, self.claves[idx]
-            return None, None
-
-    def marcar_agotada(self, idx):
-        with self.lock:
-            self.agotadas.add(idx)
-
-
-def extraer_ruta_de_respuesta(texto_crudo):
+def extraer_json_respuesta(texto_crudo):
     limpio = texto_crudo.strip()
     if limpio.startswith("```"):
-        limpio = limpio.strip("`")
-        if limpio.lower().startswith("json"):
-            limpio = limpio[4:].strip()
+        lineas = [l for l in limpio.splitlines() if not l.strip().startswith("```")]
+        limpio = "\n".join(lineas).strip()
     try:
         obj = json.loads(limpio)
         ruta = str(obj.get("ruta", "")).strip()
         analisis = str(obj.get("analisis", "")).strip()
-        if ruta:
-            return ruta, analisis
+        return ruta, analisis
     except Exception:
-        pass
-    lineas = [l.strip().strip('"').strip("'") for l in limpio.splitlines() if l.strip()]
-    return (lineas[0] if lineas else "REVISAR"), "Clasificación directa"
+        lineas = [l.strip() for l in limpio.splitlines() if l.strip()]
+        primera = lineas[0].strip('"').strip("'") if lineas else ""
+        return primera, "Clasificacion directa"
 
 
-def clasificar_con_gemini(ruta_imagen, prompt, gestor_keys):
+def clasificar_con_rotacion(ruta_imagen, prompt, gestor_keys):
     try:
         b64_data = preparar_imagen_base64(ruta_imagen)
-    except Exception:
-        return ruta_imagen, "REVISAR", "No se pudo leer la imagen", "-"
+    except Exception as e:
+        return ruta_imagen, "REVISAR", f"Error imagen: {e}", "-"
 
     payload = {
         "contents": [{
@@ -301,70 +306,95 @@ def clasificar_con_gemini(ruta_imagen, prompt, gestor_keys):
         }],
         "generationConfig": {
             "temperature": 0.1,
-            "maxOutputTokens": 1024,
+            "maxOutputTokens": 512,
             "responseMimeType": "application/json"
         }
     }
 
     url_base = "https://generativelanguage.googleapis.com/v1beta/models"
-    reintentos_429 = 0
+    ultimo_error = "Sin respuesta de red"
 
-    while True:
-        idx_key, api_key = gestor_keys.obtener_siguiente()
+    for _ in range(4):
+        idx_key, api_key = gestor_keys.obtener_siguiente_key()
         if api_key is None:
-            return ruta_imagen, "SIN_CUOTA", "Todas las API Keys agotaron su cuota", "-"
+            return ruta_imagen, "SIN_CLAVES", "Todas las API Keys agotadas o invalidas", "-"
 
         etiqueta_key = f"Key #{idx_key + 1}"
-        salto_a_siguiente_key = False
 
         for modelo in MODELOS_PERMITIDOS:
-            url = f"{url_base}/{modelo}:generateContent?key={api_key.strip()}"
+            url = f"{url_base}/{modelo}:generateContent?key={api_key}"
             try:
-                resp = requests.post(url, json=payload, timeout=45)
+                # Timeout de conexion 10s y lectura 30s
+                resp = requests.post(url, json=payload, timeout=(10, 30))
 
-                if resp.status_code != 200:
-                    if resp.status_code in (401, 403):
-                        gestor_keys.marcar_agotada(idx_key)
-                        salto_a_siguiente_key = True
-                        break
-                    elif resp.status_code == 429:
-                        reintentos_429 += 1
-                        if len(gestor_keys.claves) > 1 and reintentos_429 <= len(gestor_keys.claves) * 2:
-                            salto_a_siguiente_key = True
-                            time.sleep(2)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    partes = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                    texto_final = ""
+                    for p in partes:
+                        if "text" in p and not p.get("thought", False):
+                            texto_final = p["text"].strip()
                             break
-                        elif reintentos_429 <= 3:
-                            # Espera inteligente de 12s para que se recargue el límite por minuto (RPM)
-                            time.sleep(12)
-                            continue
-                        else:
-                            gestor_keys.marcar_agotada(idx_key)
-                            salto_a_siguiente_key = True
-                            break
-                    elif resp.status_code == 400:
-                        return ruta_imagen, "REVISAR", "Imagen no procesable (HTTP 400)", etiqueta_key
-                    time.sleep(2)
+                    if not texto_final and partes and "text" in partes[-1]:
+                        texto_final = partes[-1]["text"].strip()
+
+                    if texto_final:
+                        ruta_elegida, analisis_ia = extraer_json_respuesta(texto_final)
+                        if ruta_elegida:
+                            return ruta_imagen, ruta_elegida, analisis_ia, f"{modelo} ({etiqueta_key})"
+                    break
+
+                elif resp.status_code in (401, 403):
+                    gestor_keys.desactivar_key(idx_key, f"Invalida ({resp.status_code})")
+                    ultimo_error = f"{etiqueta_key} invalida ({resp.status_code})"
+                    break
+
+                elif resp.status_code == 429:
+                    gestor_keys.pausar_temporalmente(idx_key, segundos=12)
+                    ultimo_error = f"{etiqueta_key} limite por minuto (429)"
+                    break
+
+                elif resp.status_code == 404:
+                    # El modelo no existe en esta cuenta, probar siguiente modelo de la lista
+                    ultimo_error = f"Modelo {modelo} no disponible"
                     continue
 
-                data = resp.json()
-                partes = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                texto_final = ""
-                for p in partes:
-                    if "text" in p and not p.get("thought", False):
-                        texto_final = p["text"].strip()
-                        break
-                if not texto_final and partes and "text" in partes[-1]:
-                    texto_final = partes[-1]["text"].strip()
+                elif resp.status_code == 400:
+                    return ruta_imagen, "REVISAR", "Imagen rechazada por API (400)", etiqueta_key
 
-                if texto_final:
-                    ruta_detectada, analisis = extraer_ruta_de_respuesta(texto_final)
-                    return ruta_imagen, ruta_detectada, analisis, f"{modelo} ({etiqueta_key})"
+                else:
+                    ultimo_error = f"HTTP {resp.status_code} en {modelo}"
+                    time.sleep(2)
+                    break
 
-            except Exception:
-                time.sleep(2)
+            except requests.exceptions.Timeout:
+                ultimo_error = f"Timeout en {modelo} ({etiqueta_key})"
+                continue
+            except Exception as e:
+                ultimo_error = f"Error conexion: {str(e)[:40]}"
+                time.sleep(1)
+                break
 
-        if not salto_a_siguiente_key:
-            return ruta_imagen, "SATURADO", "Error de red / tiempo agotado", etiqueta_key
+    return ruta_imagen, "SATURADO", ultimo_error, etiqueta_key if 'etiqueta_key' in locals() else "-"
+
+
+def verificar_clave_individual(api_key):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key.strip()}"
+    try:
+        resp = requests.get(url, timeout=(8, 15))
+        if resp.status_code == 200:
+            modelos_disp = [m.get("name", "").replace("models/", "") for m in resp.json().get("models", [])]
+            compatibles = [m for m in MODELOS_PERMITIDOS if m in modelos_disp]
+            info_m = ", ".join(compatibles[:2]) if compatibles else "Activa"
+            return True, f"Activa ({info_m})"
+        elif resp.status_code in (401, 403):
+            return False, f"Clave invalida o sin permisos (HTTP {resp.status_code})"
+        elif resp.status_code == 429:
+            return False, "Cuota agotada temporalmente (HTTP 429)"
+        else:
+            return False, f"Error HTTP {resp.status_code}"
+    except Exception as e:
+        return False, f"Error de conexion: {str(e)[:60]}"
 
 
 def mover_sin_sobrescribir(origen, carpeta_destino):
@@ -386,13 +416,13 @@ def mover_sin_sobrescribir(origen, carpeta_destino):
     shutil.move(origen, destino)
 
 
-def obtener_fuente_grande(tamano):
+def obtener_fuente_grande(tamano=175):
     rutas_fuentes = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
-        "arialbd.ttf",
-        "arial.ttf"
+        "C:/Windows/Fonts/arialbd.ttf",
+        "arialbd.ttf"
     ]
     for ruta in rutas_fuentes:
         if os.path.exists(ruta):
@@ -401,34 +431,22 @@ def obtener_fuente_grande(tamano):
             except Exception:
                 pass
     try:
-        return ImageFont.truetype("DejaVuSans-Bold.ttf", tamano)
+        return ImageFont.load_default(size=tamano)
     except Exception:
-        try:
-            return ImageFont.load_default(size=tamano)
-        except TypeError:
-            return ImageFont.load_default()
-
-
-def generar_imagen_no_aplica(ruta_plantilla):
-    ancho, alto = 1200, 800
-    img = Image.new("RGB", (ancho, alto), color=(255, 255, 255))
-    draw = ImageDraw.Draw(img)
-
-    draw.rectangle([25, 25, ancho - 25, alto - 25], outline=(220, 30, 30), width=14)
-    font = obtener_fuente_grande(175)
-
-    for texto, y_pos in [("NO", 175), ("APLICA", 435)]:
-        bbox = draw.textbbox((0, 0), texto, font=font)
-        texto_ancho = bbox[2] - bbox[0]
-        x_pos = (ancho - texto_ancho) // 2
-        draw.text((x_pos, y_pos), texto, fill=(220, 30, 30), font=font)
-
-    img.save(ruta_plantilla, format="JPEG", quality=92)
+        return ImageFont.load_default()
 
 
 def rellenar_carpetas_vacias(carpeta_base, todas_subcarpetas):
     ruta_plantilla = os.path.join(carpeta_base, "NO APLICA.jpg")
-    generar_imagen_no_aplica(ruta_plantilla)
+    if not os.path.exists(ruta_plantilla):
+        ancho, alto = 1200, 800
+        img = Image.new("RGB", (ancho, alto), color=(255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        draw.rectangle([25, 25, ancho - 25, alto - 25], outline=(225, 25, 25), width=14)
+        font = obtener_fuente_grande(180)
+        draw.text((ancho / 2, alto * 0.34), "NO", fill=(225, 25, 25), font=font, anchor="mm")
+        draw.text((ancho / 2, alto * 0.66), "APLICA", fill=(225, 25, 25), font=font, anchor="mm")
+        img.save(ruta_plantilla, format="JPEG", quality=92)
 
     for subcarpeta in todas_subcarpetas:
         if len(os.listdir(subcarpeta)) == 0:
@@ -456,80 +474,75 @@ def extraer_zip_seguro(archivo_zip, carpeta_destino):
                 shutil.copyfileobj(fuente, destino)
 
 
-def renderizar_panel_futurista(total_fotos, total_otros, procesados, conteos, activo=True):
-    pct = int((procesados / total_fotos) * 100) if total_fotos > 0 else 100
-    pendientes = max(0, total_fotos - procesados)
-    pulso_css = "animation: pulseGlow 1.8s infinite;" if activo else ""
+def renderizar_panel_futurista(contenedor, total_fotos, total_otros, procesadas, c_f17, c_mp, c_mp_prev, c_rev, activo=True):
+    total_general = total_fotos + total_otros
+    completados_totales = procesadas + total_otros
+    pct = int((completados_totales / total_general) * 100) if total_general > 0 else 100
+    pendientes_ia = max(0, total_fotos - procesadas)
 
-    html = (
-        "<style>"
-        "@keyframes pulseGlow { 0% { box-shadow: 0 0 12px rgba(0,229,255,0.25); } 50% { box-shadow: 0 0 28px rgba(0,229,255,0.75); } 100% { box-shadow: 0 0 12px rgba(0,229,255,0.25); } }"
-        ".cyber-panel { background: linear-gradient(135deg, #070d19 0%, #0d192e 50%, #070d19 100%); border: 1px solid #1e3a5f; border-radius: 16px; padding: 22px; color: #e2e8f0; font-family: sans-serif; margin-bottom: 16px; }"
-        ".cyber-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }"
-        ".cyber-col { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 12px; }"
-        ".cyber-card { background: rgba(15, 28, 50, 0.85); border: 1px solid #1e3a5f; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }"
-        ".cyber-card-active { border-color: #00e5ff; box-shadow: 0 0 12px rgba(0,229,255,0.2); }"
-        ".cyber-badge { background: rgba(0,229,255,0.12); color: #00e5ff; border: 1px solid rgba(0,229,255,0.35); padding: 4px 12px; border-radius: 8px; font-weight: 700; font-size: 16px; }"
-        ".cyber-badge-warn { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.4); }"
-        ".cyber-core-wrap { flex: 0 0 175px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }"
-        f".cyber-core {{ width: 135px; height: 135px; border-radius: 50%; background: radial-gradient(circle, #0f294a 0%, #060d1a 75%); border: 3px solid #00e5ff; display: flex; flex-direction: column; align-items: center; justify-content: center; {pulso_css} }}"
-        ".cyber-stats { display: flex; gap: 12px; margin-top: 18px; }"
-        ".cyber-stat-box { flex: 1; background: rgba(10, 19, 36, 0.9); border: 1px solid #1b3152; border-radius: 10px; padding: 10px; text-align: center; }"
-        ".cyber-bar-bg { width: 100%; height: 8px; background: #10203a; border-radius: 99px; margin-top: 14px; overflow: hidden; }"
-        f".cyber-bar-fill {{ width: {pct}%; height: 100%; background: linear-gradient(90deg, #00e5ff, #10b981); border-radius: 99px; transition: width 0.3s ease; }}"
-        "</style>"
-        "<div class='cyber-panel'>"
-        "<div class='cyber-grid'>"
-        "<div class='cyber-col'>"
-        "<div class='cyber-card'>"
-        f"<div><div style='font-weight:600;color:#f8fafc;'>📷 Fotos de sitio (IA)</div><div style='font-size:12px;color:#94a3b8;'>{total_fotos} fotos a clasificar</div></div>"
-        f"<div class='cyber-badge'>{total_fotos}</div>"
+    pulso_css = "box-shadow: 0 0 28px rgba(0, 229, 255, 0.55); border-color: #00e5ff;" if activo else "box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); border-color: #10b981;"
+    estado_texto = "CLASIFICANDO" if activo else "COMPLETADO"
+    color_estado = "#00e5ff" if activo else "#10b981"
+
+    html_lines = [
+        "<div style='background: linear-gradient(135deg, #070d19 0%, #0d172a 100%); border: 1px solid #1e293b; border-radius: 16px; padding: 22px; color: #f8fafc; font-family: sans-serif; margin: 14px 0;'>",
+        "<div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #1e293b; padding-bottom: 12px;'>",
+        "<div style='font-size: 13px; letter-spacing: 1.5px; color: #94a3b8; font-weight: 700;'>MOTOR NEURONAL DE CLASIFICACION TELECOM</div>",
+        f"<div style='font-size: 12px; font-weight: 700; color: {color_estado}; background: rgba(0,229,255,0.08); padding: 4px 12px; border-radius: 20px; border: 1px solid {color_estado};'>● {estado_texto}</div>",
+        "</div>",
+        "<div style='display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;'>",
+        "<div style='flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 12px;'>",
+        "<div style='background: #0f172a; border: 1px solid #1e3a5f; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center;'>",
+        "<div><div style='font-size: 13px; font-weight: 700; color: #e2e8f0;'>📷 Fotos de sitio (IA)</div><div style='font-size: 11px; color: #64748b;'>768px + JSON Vision</div></div>",
+        f"<div style='background: #0284c7; color: #fff; font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px;'>{total_fotos}</div>",
+        "</div>",
+        "<div style='background: #0f172a; border: 1px solid #1e3a5f; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center;'>",
+        "<div><div style='font-size: 13px; font-weight: 700; color: #e2e8f0;'>🎬 Videos, PDF y Excel</div><div style='font-size: 11px; color: #64748b;'>Directo a Formatos MP</div></div>",
+        f"<div style='background: #0d9488; color: #fff; font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px;'>{total_otros}</div>",
+        "</div>",
+        "</div>",
+        "<div style='flex: 0.7; min-width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center;'>",
+        f"<div style='width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle, #0f2942 0%, #091326 100%); border: 2px solid; {pulso_css} display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;'>",
+        "<div style='font-size: 24px;'>🧠</div>",
+        "<div style='font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #38bdf8;'>GEMINI IA</div>",
+        f"<div style='font-size: 15px; font-weight: 800; color: #ffffff;'>{pct}%</div>",
+        "</div>",
+        "</div>",
+        "<div style='flex: 1.3; min-width: 240px; display: flex; flex-direction: column; gap: 10px;'>",
+        "<div style='background: #0f172a; border: 1px solid #0284c7; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;'>",
+        "<div><div style='font-size: 12px; font-weight: 700; color: #38bdf8;'>1. F17 - CARPETA DE FOTOS</div><div style='font-size: 10px; color: #64748b;'>29 subcarpetas tecnicas</div></div>",
+        f"<div style='font-size: 16px; font-weight: 800; color: #38bdf8;'>{c_f17}</div>",
+        "</div>",
+        "<div style='background: #0f172a; border: 1px solid #10b981; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;'>",
+        "<div><div style='font-size: 12px; font-weight: 700; color: #34d399;'>2. FORMATOS MP</div><div style='font-size: 10px; color: #64748b;'>Formatos, Videos, PDF y Excel</div></div>",
+        f"<div style='font-size: 16px; font-weight: 800; color: #34d399;'>{c_mp}</div>",
+        "</div>",
+        "<div style='background: #0f172a; border: 1px solid #8b5cf6; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;'>",
+        "<div><div style='font-size: 12px; font-weight: 700; color: #a78bfa;'>3. MANTENIMIENTO PREVENTIVO</div><div style='font-size: 10px; color: #64748b;'>30 actividades de campo</div></div>",
+        f"<div style='font-size: 16px; font-weight: 800; color: #a78bfa;'>{c_mp_prev}</div>",
+        "</div>",
+        "<div style='background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;'>",
+        "<div><div style='font-size: 12px; font-weight: 700; color: #fbbf24;'>0. PARA REVISAR</div><div style='font-size: 10px; color: #64748b;'>Sin coincidencia / Sin cuota</div></div>",
+        f"<div style='font-size: 16px; font-weight: 800; color: #fbbf24;'>{c_rev}</div>",
+        "</div>",
+        "</div>",
+        "</div>",
+        "<div style='display: flex; gap: 12px; margin-top: 18px;'>",
+        f"<div style='flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; text-align: center;'><div style='font-size: 10px; color: #64748b; font-weight: 700;'>CLASIFICADOS</div><div style='font-size: 18px; font-weight: 800; color: #38bdf8;'>{completados_totales}</div></div>",
+        f"<div style='flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; text-align: center;'><div style='font-size: 10px; color: #64748b; font-weight: 700;'>PENDIENTES IA</div><div style='font-size: 18px; font-weight: 800; color: #f8fafc;'>{pendientes_ia}</div></div>",
+        f"<div style='flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; text-align: center;'><div style='font-size: 10px; color: #64748b; font-weight: 700;'>AVANCE LOTE</div><div style='font-size: 18px; font-weight: 800; color: #10b981;'>{pct}%</div></div>",
+        "</div>",
+        "<div style='width: 100%; height: 8px; background: #1e293b; border-radius: 6px; margin-top: 14px; overflow: hidden;'>",
+        f"<div style='width: {pct}%; height: 100%; background: linear-gradient(90deg, #0284c7, #00e5ff, #10b981); transition: width 0.3s ease;'></div>",
+        "</div>",
         "</div>"
-        "<div class='cyber-card'>"
-        f"<div><div style='font-weight:600;color:#f8fafc;'>🗂️ Videos, PDF y Excel</div><div style='font-size:12px;color:#94a3b8;'>{total_otros} arch. directos a MP</div></div>"
-        f"<div class='cyber-badge'>{total_otros}</div>"
-        "</div>"
-        "</div>"
-        "<div class='cyber-core-wrap'>"
-        "<div class='cyber-core'>"
-        "<div style='font-size:11px;letter-spacing:1.5px;color:#38bdf8;font-weight:700;'>GEMINI IA</div>"
-        f"<div style='font-size:28px;font-weight:800;color:#ffffff;line-height:1.1;'>{pct}%</div>"
-        "<div style='font-size:11px;color:#94a3b8;'>Clasificador</div>"
-        "</div>"
-        "</div>"
-        "<div class='cyber-col'>"
-        f"<div class='cyber-card {'cyber-card-active' if conteos['F17'] > 0 else ''}'>"
-        "<div><div style='font-weight:600;color:#f8fafc;'>1. F17-CARPETA DE FOTOS</div><div style='font-size:12px;color:#94a3b8;'>29 subcarpetas técnicas</div></div>"
-        f"<div class='cyber-badge'>{conteos['F17']}</div>"
-        "</div>"
-        f"<div class='cyber-card {'cyber-card-active' if conteos['MP_DOC'] > 0 else ''}'>"
-        "<div><div style='font-weight:600;color:#f8fafc;'>2. FORMATOS MP</div><div style='font-size:12px;color:#94a3b8;'>Formatos, Videos, PDF y Excel</div></div>"
-        f"<div class='cyber-badge'>{conteos['MP_DOC']}</div>"
-        "</div>"
-        f"<div class='cyber-card {'cyber-card-active' if conteos['MP'] > 0 else ''}'>"
-        "<div><div style='font-weight:600;color:#f8fafc;'>3. MANTENIMIENTO PREVENTIVO</div><div style='font-size:12px;color:#94a3b8;'>30 actividades de campo</div></div>"
-        f"<div class='cyber-badge'>{conteos['MP']}</div>"
-        "</div>"
-        "<div class='cyber-card'>"
-        "<div><div style='font-weight:600;color:#fbbf24;'>0. PARA REVISAR</div><div style='font-size:12px;color:#94a3b8;'>Sin coincidencia / Sin cuota</div></div>"
-        f"<div class='cyber-badge cyber-badge-warn'>{conteos['REVISAR']}</div>"
-        "</div>"
-        "</div>"
-        "</div>"
-        "<div class='cyber-stats'>"
-        f"<div class='cyber-stat-box'><div style='font-size:11px;color:#94a3b8;'>CLASIFICADOS</div><div style='font-size:20px;font-weight:700;color:#38bdf8;'>{procesados}</div></div>"
-        f"<div class='cyber-stat-box'><div style='font-size:11px;color:#94a3b8;'>PENDIENTES IA</div><div style='font-size:20px;font-weight:700;color:#f8fafc;'>{pendientes}</div></div>"
-        f"<div class='cyber-stat-box'><div style='font-size:11px;color:#94a3b8;'>AVANCE LOTE</div><div style='font-size:20px;font-weight:700;color:#10b981;'>{pct}%</div></div>"
-        "</div>"
-        "<div class='cyber-bar-bg'><div class='cyber-bar-fill'></div></div>"
-        "</div>"
-    )
-    return html
+    ]
+    contenedor.markdown("".join(html_lines), unsafe_allow_html=True)
 
 
-def procesar_carpeta(carpeta_objetivo, lista_claves, hilos=4, rellenar_vacias=True):
+def procesar_carpeta(carpeta_objetivo, lista_keys, hilos=4, rellenar_vacias=True):
     mapa_rutas, mapa_normalizado, mapa_subcarpetas_simples, todas_subcarpetas = crear_estructura_carpetas(carpeta_objetivo)
-    fotos, archivos_directos_mp = [], []
+    fotos, directos_mp = [], []
 
     for raiz, dirs, archivos in os.walk(carpeta_objetivo):
         if raiz == carpeta_objetivo:
@@ -542,50 +555,46 @@ def procesar_carpeta(carpeta_objetivo, lista_claves, hilos=4, rellenar_vacias=Tr
             if ext in EXTENSIONES_IMAGEN:
                 fotos.append(ruta_completa)
             elif ext in EXTENSIONES_DIRECTO_MP:
-                archivos_directos_mp.append(ruta_completa)
+                directos_mp.append(ruta_completa)
 
-    carpeta_formatos_mp = os.path.join(carpeta_objetivo, "2. FORMATOS MP")
-    for doc_o_vid in archivos_directos_mp:
-        mover_sin_sobrescribir(doc_o_vid, carpeta_formatos_mp)
+    carpeta_formatos = os.path.join(carpeta_objetivo, "2. FORMATOS MP")
+    for item in directos_mp:
+        mover_sin_sobrescribir(item, carpeta_formatos)
 
-    conteos = {
-        "F17": 0,
-        "MP_DOC": len(archivos_directos_mp),
-        "MP": 0,
-        "REVISAR": 0
-    }
-
-    prompt = construir_prompt()
-    carpeta_revisar = os.path.join(carpeta_objetivo, "0. PARA REVISAR")
-    registros = []
     total_fotos = len(fotos)
-    gestor_keys = GestorClavesAPI(lista_claves)
+    total_otros = len(directos_mp)
+    c_f17 = 0
+    c_mp = total_otros
+    c_mp_prev = 0
+    c_rev = 0
+    completadas = 0
 
-    # Ajuste inteligente de concurrencia según cantidad de API Keys para evitar error 429
-    hilos_efectivos = 1 if len(lista_claves) == 1 else min(hilos, len(lista_claves) * 2)
+    panel_visual = st.empty()
+    renderizar_panel_futurista(panel_visual, total_fotos, total_otros, 0, c_f17, c_mp, c_mp_prev, c_rev, activo=True)
 
-    panel_placeholder = st.empty()
-    panel_placeholder.markdown(
-        renderizar_panel_futurista(total_fotos, len(archivos_directos_mp), 0, conteos, activo=True),
-        unsafe_allow_html=True
-    )
-
+    registros = []
     if total_fotos > 0:
-        completadas = 0
+        prompt = construir_prompt()
+        carpeta_revisar = os.path.join(carpeta_objetivo, "0. PARA REVISAR")
+        gestor_keys = GestorClavesAPI(lista_keys)
+
+        # Si hay 1 sola clave, usar 1 hilo para evitar bloqueo por velocidad por minuto (RPM)
+        hilos_efectivos = 1 if len(lista_keys) == 1 else min(hilos, len(lista_keys) * 2)
+
         with ThreadPoolExecutor(max_workers=hilos_efectivos) as executor:
-            futuros = {executor.submit(clasificar_con_gemini, f, prompt, gestor_keys): f for f in fotos}
+            futuros = {executor.submit(clasificar_con_rotacion, f, prompt, gestor_keys): f for f in fotos}
             for futuro in as_completed(futuros):
-                ruta_foto, ruta_ia, analisis, info_modelo = futuro.result()
+                ruta_foto, ruta_ia, analisis_ia, info_modelo = futuro.result()
                 nombre = os.path.basename(ruta_foto)
                 completadas += 1
 
-                if ruta_ia in ("SIN_CUOTA", "SATURADO"):
+                if ruta_ia in ("SIN_CLAVES", "SATURADO"):
                     mover_sin_sobrescribir(ruta_foto, carpeta_revisar)
-                    conteos["REVISAR"] += 1
+                    c_rev += 1
                     registros.append({
                         "Archivo": nombre,
                         "Destino": "0. PARA REVISAR (Sin cuota)",
-                        "Análisis IA": analisis,
+                        "Análisis IA": analisis_ia,
                         "Modelo / Key": info_modelo
                     })
                 else:
@@ -594,114 +603,107 @@ def procesar_carpeta(carpeta_objetivo, lista_claves, hilos=4, rellenar_vacias=Tr
                     )
                     mover_sin_sobrescribir(ruta_foto, carpeta_final)
                     relativa = os.path.relpath(carpeta_final, carpeta_objetivo)
+
+                    if relativa.startswith("1. F17"):
+                        c_f17 += 1
+                    elif relativa.startswith("2. FORMATOS MP"):
+                        c_mp += 1
+                    elif relativa.startswith("3. MANTENIMIENTO"):
+                        c_mp_prev += 1
+                    else:
+                        c_rev += 1
+
                     registros.append({
                         "Archivo": nombre,
                         "Destino": relativa,
-                        "Análisis IA": analisis,
+                        "Análisis IA": analisis_ia,
                         "Modelo / Key": info_modelo
                     })
 
-                    if relativa.startswith("1. F17"):
-                        conteos["F17"] += 1
-                    elif relativa.startswith("2. FORMATOS MP"):
-                        conteos["MP_DOC"] += 1
-                    elif relativa.startswith("3. MANTENIMIENTO"):
-                        conteos["MP"] += 1
-                    else:
-                        conteos["REVISAR"] += 1
-
-                if len(lista_claves) == 1 and completadas < total_fotos:
-                    time.sleep(3.5)
-
-                panel_placeholder.markdown(
-                    renderizar_panel_futurista(total_fotos, len(archivos_directos_mp), completadas, conteos, activo=True),
-                    unsafe_allow_html=True
+                renderizar_panel_futurista(
+                    panel_visual, total_fotos, total_otros, completadas, c_f17, c_mp, c_mp_prev, c_rev, activo=True
                 )
+
+                # Pausa ligera de cortesia si solo hay 1 API Key
+                if len(lista_keys) == 1 and completadas < total_fotos:
+                    time.sleep(2.5)
+
+    renderizar_panel_futurista(
+        panel_visual, total_fotos, total_otros, completadas, c_f17, c_mp, c_mp_prev, c_rev, activo=False
+    )
 
     if rellenar_vacias:
         rellenar_carpetas_vacias(carpeta_objetivo, todas_subcarpetas)
 
-    panel_placeholder.markdown(
-        renderizar_panel_futurista(total_fotos, len(archivos_directos_mp), total_fotos, conteos, activo=False),
-        unsafe_allow_html=True
-    )
-
-    return registros, len(archivos_directos_mp)
+    return registros, total_otros
 
 
 # --- INTERFAZ WEB ---
 st.title("📡 Ordenador Automático de Inspección Telecom")
 
 with st.container(border=True):
-    st.subheader("🔑 Paso 1: Ingresa una o varias Gemini API Keys")
-    col_key, col_btn = st.columns([4, 1])
+    st.subheader("🔑 Paso 1: Configura tus Claves API de Google Gemini (Rotación Automática)")
+    col_key, col_btn = st.columns([4, 1], vertical_alignment="bottom")
     with col_key:
-        api_keys_raw = st.text_area(
-            "Pega aquí tus claves de Google AI Studio (una por línea o separadas por coma):",
+        texto_keys_input = st.text_area(
+            "Pega 1, 2, 3 o más API Keys (una debajo de otra). Si una agota sus tokens, salta sola a la siguiente:",
             value=os.getenv("GEMINI_API_KEY", ""),
             height=95,
-            placeholder="AIzaSyClave1...\nAIzaSyClave2...\nAIzaSyClave3...",
-            help="Si pegas varias claves, el sistema saltará automáticamente a la siguiente cuando se agoten los tokens o cuota de una clave."
+            placeholder="AIzaSyClave1...\nAIzaSyClave2...\nAIzaSyClave3..."
         )
     with col_btn:
-        st.write("")
-        st.write("")
-        verificar_btn = st.button("🔍 Verificar Claves", use_container_width=True)
+        verificar_click = st.button("Verificar Claves", use_container_width=True)
 
-    claves_detectadas = parsear_api_keys(api_keys_raw)
-    if claves_detectadas:
-        st.caption(f"Claves cargadas en rotación: **{len(claves_detectadas)}** clave(s) | Resolución IA: **768×768 px** (Alta nitidez sin gasto extra)")
+    lista_claves_activas = parsear_api_keys(texto_keys_input)
+    if lista_claves_activas:
+        st.caption(f"Claves detectadas en lista: **{len(lista_claves_activas)}** (el sistema rotará automáticamente entre ellas)")
 
-    if verificar_btn:
-        if not claves_detectadas:
-            st.warning("Pega al menos una API Key en el recuadro antes de verificar.")
+    if verificar_click:
+        if not lista_claves_activas:
+            st.warning("Pega al menos una API Key en el cuadro superior.")
         else:
-            for idx, k in enumerate(claves_detectadas, start=1):
-                with st.spinner(f"Verificando Clave #{idx}..."):
-                    ok, msg = probar_api_key(k)
-                    if ok:
-                        st.success(f"**Clave #{idx}** ({k[:8]}...): {msg}")
-                    else:
-                        st.error(f"**Clave #{idx}** ({k[:8]}...): {msg}")
+            for idx, k in enumerate(lista_claves_activas, start=1):
+                ok, msg = verificar_clave_individual(k)
+                if ok:
+                    st.success(f"Clave #{idx} (`{k[:8]}...`): {msg}")
+                else:
+                    st.error(f"Clave #{idx} (`{k[:8]}...`): {msg}")
 
 with st.sidebar:
-    st.header("Ajustes del Lote")
+    st.header("Opciones Avanzadas")
     hilos_paralelos = st.slider(
-        "Velocidad máxima (Hilos simultáneos)",
+        "Velocidad (Fotos simultáneas)",
         min_value=1,
         max_value=8,
         value=4,
-        help="Con 1 clave se ajusta automáticamente a 1 hilo seguro para evitar bloqueo por minuto; con 2+ claves trabaja en paralelo."
+        help="Con 1 clave usa 1 hilo automático para evitar bloqueo por minuto; con 2+ claves acelera en paralelo."
     )
     rellenar_no_aplica = st.checkbox("Rellenar carpetas vacías con 'NO APLICA.jpg'", value=True)
+    st.info("Videos, PDFs, Excel y Word van directo a **2. FORMATOS MP** sin gastar tokens.")
     st.caption(f"Soporte HEIC (iPhone): {'✅ Activo' if SOPORTE_HEIC else '⚠️ No instalado'}")
 
-st.subheader("📂 Paso 2: Selecciona cómo deseas ordenar")
-tab_nube, tab_local = st.tabs([
-    "☁️ Modo Subir Archivos / ZIP (Hasta 10 GB)",
-    "💻 Modo Carpeta Local (PC - Sin límite de GB)"
-])
+st.subheader("📂 Paso 2: Selecciona cómo deseas ordenar tus archivos")
+tab_nube, tab_local = st.tabs(["☁️ Subir Archivos o ZIP (Hasta 10 GB)", "💻 Carpeta Local en PC (Sin límite)"])
 
 with tab_nube:
-    st.markdown("Sube un archivo **.ZIP** con el nombre de la estación (ej. `1. Palmeras Mantenimiento.zip`) o fotos/videos/PDF/Excel sueltos.")
+    st.markdown("Sube uno o varios **.ZIP** (o fotos, videos, PDFs, Excel sueltos) y descarga todo ordenado.")
     nombre_estacion_nube = st.text_input(
-        "Nombre de la Estación / Site (Opcional - si lo dejas vacío toma el nombre del archivo ZIP):",
-        placeholder="Ej: 1. Palmeras Mantenimiento"
+        "Nombre de la Estación / Site (Opcional - Si subes un ZIP se toma su nombre automáticamente):",
+        placeholder="Ej. 1. Palmeras Mantenimiento"
     )
     archivos_subidos = st.file_uploader(
-        "Selecciona archivos o paquetes ZIP",
+        "Selecciona tus archivos o paquetes ZIP",
         accept_multiple_files=True,
         type=[
             "zip", "jpg", "jpeg", "png", "webp", "bmp", "heic",
-            "mp4", "mov", "avi", "mkv", "wmv", "3gp",
-            "pdf", "xlsx", "xls", "xlsm", "csv", "doc", "docx"
+            "mp4", "mov", "avi", "mkv", "pdf", "xlsx", "xls", "csv", "docx"
         ]
     )
-    if st.button("🚀 Clasificar y Generar ZIP", type="primary"):
-        if not claves_detectadas:
-            st.error("Ingresa al menos una Gemini API Key en el Paso 1.")
+    if st.button("🚀 Clasificar y Generar ZIP", type="primary", use_container_width=True):
+        if not lista_claves_activas:
+            st.error("Debes pegar al menos una Gemini API Key en el Paso 1.")
         elif not archivos_subidos:
-            st.warning("Sube al menos un archivo o ZIP primero.")
+            st.warning("Sube al menos un archivo o paquete ZIP primero.")
         else:
             nombre_base_salida = nombre_estacion_nube.strip()
             if not nombre_base_salida:
@@ -711,12 +713,13 @@ with tab_nube:
                 else:
                     nombre_base_salida = "Inspeccion_Telecom"
 
-            nombre_zip_final = f"{nombre_base_salida}_ORDENADO.zip"
+            for car in ['<', '>', ':', '"', '/', '\\', '|', '?', '*']:
+                nombre_base_salida = nombre_base_salida.replace(car, "_")
 
             tmp_dir = tempfile.mkdtemp()
             tmp_zip_out = tempfile.NamedTemporaryFile(delete=False, suffix=".zip").name
 
-            with st.spinner("Extrayendo archivos comprimidos en disco temporal..."):
+            with st.spinner("Extrayendo y preparando archivos..."):
                 for up in archivos_subidos:
                     if up.name.lower().endswith(".zip"):
                         extraer_zip_seguro(up, tmp_dir)
@@ -725,43 +728,46 @@ with tab_nube:
                         with open(ruta_guardado, "wb") as f:
                             f.write(up.getbuffer())
 
-            regs, n_directos = procesar_carpeta(tmp_dir, claves_detectadas, hilos_paralelos, rellenar_no_aplica)
+            regs, n_directos = procesar_carpeta(tmp_dir, lista_claves_activas, hilos_paralelos, rellenar_no_aplica)
 
-            with st.spinner("Empaquetando carpetas finales sin saturar memoria..."):
+            with st.spinner("Empaquetando carpetas finales..."):
                 with zipfile.ZipFile(tmp_zip_out, "w", zipfile.ZIP_STORED) as zf:
                     for raiz, dirs, files in os.walk(tmp_dir):
-                        rel_dir = os.path.relpath(raiz, tmp_dir)
-                        if rel_dir != ".":
-                            zf.writestr(rel_dir.replace("\\", "/") + "/", "")
+                        for d in dirs:
+                            dir_full = os.path.join(raiz, d)
+                            arc_dir = os.path.relpath(dir_full, tmp_dir) + "/"
+                            zf.writestr(arc_dir, "")
                         for file in files:
                             if file == "NO APLICA.jpg" and raiz == tmp_dir:
                                 continue
                             full_path = os.path.join(raiz, file)
-                            arcname = os.path.relpath(full_path, tmp_dir).replace("\\", "/")
+                            arcname = os.path.relpath(full_path, tmp_dir)
                             zf.write(full_path, arcname)
 
             st.write(f"**Resumen:** {len(regs)} fotos analizadas | {n_directos} archivos (videos/PDF/Excel) enviados directo a `2. FORMATOS MP`")
             if regs:
                 st.dataframe(regs, use_container_width=True)
 
+            nombre_zip_final = f"{nombre_base_salida}_ORDENADO.zip"
             with open(tmp_zip_out, "rb") as f_zip:
                 st.download_button(
                     label=f"📥 Descargar {nombre_zip_final}",
                     data=f_zip,
                     file_name=nombre_zip_final,
-                    mime="application/zip"
+                    mime="application/zip",
+                    use_container_width=True
                 )
 
 with tab_local:
-    st.markdown("**Recomendado para 1,000 - 2,000 fotos:** Ordena directo en tu disco duro en pocos minutos.")
-    ruta_local = st.text_input("Ruta de la carpeta con fotos:", placeholder=r"C:\Inspecciones\1. Palmeras Mantenimiento")
-    if st.button("🚀 Ordenar Carpeta Local", type="primary"):
-        if not claves_detectadas:
-            st.error("Ingresa al menos una Gemini API Key en el Paso 1.")
+    st.markdown("**Recomendado para lotes masivos en tu propia PC:** Ordena directo en tu disco duro sin subir archivos.")
+    ruta_local = st.text_input("Ruta de la carpeta con fotos:", placeholder=r"C:\Inspecciones\Site_Lima_01")
+    if st.button("🚀 Ordenar Carpeta Local", type="primary", use_container_width=True):
+        if not lista_claves_activas:
+            st.error("Debes pegar al menos una Gemini API Key en el Paso 1.")
         elif not ruta_local or not os.path.isdir(ruta_local):
             st.error("La ruta ingresada no existe o no es una carpeta válida.")
         else:
-            regs, n_directos = procesar_carpeta(ruta_local, claves_detectadas, hilos_paralelos, rellenar_no_aplica)
-            st.write(f"**Resumen:** {len(regs)} fotos analizadas | {n_directos} archivos (videos/PDF/Excel) enviados directo a `2. FORMATOS MP`")
+            regs, n_directos = procesar_carpeta(ruta_local, lista_claves_activas, hilos_paralelos, rellenar_no_aplica)
+            st.write(f"**Resumen:** {len(regs)} fotos analizadas | {n_directos} archivos enviados directo a `2. FORMATOS MP`")
             if regs:
                 st.dataframe(regs, use_container_width=True)
