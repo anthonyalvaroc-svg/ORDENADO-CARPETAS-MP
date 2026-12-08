@@ -1,0 +1,29 @@
+# Archivos secretos y de entorno
+.env
+*.bat
+
+# Carpetas generadas por el script
+0. PARA REVISAR/
+1. F17-CARPETA DE FOTOS/
+2. FORMATOS MP/
+3. MANTENIMIENTO PREVENTIVO/
+4. VIDEOS/
+
+# Multimedia y documentos locales
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.bmp
+*.heic
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.pdf
+*.zip
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+venv/
