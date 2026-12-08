@@ -13,6 +13,12 @@ import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
 
 try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+try:
     from pillow_heif import register_heif_opener
     register_heif_opener()
     SOPORTE_HEIC = True
@@ -110,29 +116,6 @@ def normalizar_texto(texto):
     return " ".join(texto.lower().strip().split())
 
 
-def probar_api_key(api_key):
-    if not api_key or not api_key.strip():
-        return False, "Por favor, pega tu API Key primero."
-    url_base = "https://generativelanguage.googleapis.com/v1beta/models"
-    payload = {
-        "contents": [{"parts": [{"text": "Responde solo OK"}]}],
-        "generationConfig": {"maxOutputTokens": 10}
-    }
-    for modelo in MODELOS_PERMITIDOS:
-        url = f"{url_base}/{modelo}:generateContent?key={api_key.strip()}"
-        try:
-            resp = requests.post(url, json=payload, timeout=15)
-            if resp.status_code == 200:
-                return True, f"API Key válida y conectada correctamente ({modelo})."
-            elif resp.status_code in (400, 401, 403):
-                return False, f"API Key inválida o sin permisos (Error HTTP {resp.status_code}). Verifica tu clave."
-            elif resp.status_code == 429:
-                return True, f"API Key válida, pero temporalmente en límite de cuota (HTTP 429)."
-        except Exception as e:
-            return False, f"Error de conexión con Google: {e}"
-    return False, "No se pudo validar la clave con los modelos configurados."
-
-
 def crear_estructura_carpetas(carpeta_base):
     mapa_rutas, mapa_normalizado, mapa_subcarpetas_simples = {}, {}, {}
     todas_subcarpetas = []
@@ -194,15 +177,10 @@ def construir_prompt():
         for s in subs:
             nombre_ruta, criterio = [x.strip() for x in s.split(" | ", 1)]
             opciones.append(f"{padre}/{nombre_ruta} -> {criterio}")
-    lista_texto = "
-".join(opciones)
+    lista_texto = chr(10).join(opciones)
     return (
-        "Clasifica esta foto de inspeccion de telecomunicaciones en UNA sola ruta exacta de la lista:
-
-"
-        f"{lista_texto}
-
-"
+        "Clasifica esta foto de inspeccion de telecomunicaciones en UNA sola ruta exacta de la lista:" + chr(10) + chr(10) +
+        f"{lista_texto}" + chr(10) + chr(10) +
         "REGLA ESTRICTA: Responde en UNA SOLA LINEA unicamente con la ruta exacta "
         "(ejemplo: 3. MANTENIMIENTO PREVENTIVO/17. Brujula o 2. FORMATOS MP). "
         "No agregues explicaciones ni listas. Si no encaja en ninguna, responde: REVISAR"
@@ -218,6 +196,27 @@ def preparar_imagen_base64(ruta_imagen):
         buffer = io.BytesIO()
         img.save(buffer, format="JPEG", quality=70)
         return base64.b64encode(buffer.getvalue()).decode("utf-8")
+
+
+def probar_api_key(api_key):
+    if not api_key or not api_key.strip():
+        return False, "Por favor pega tu API Key primero."
+    url_base = "https://generativelanguage.googleapis.com/v1beta/models"
+    payload = {
+        "contents": [{"parts": [{"text": "Responde OK"}]}],
+        "generationConfig": {"maxOutputTokens": 10}
+    }
+    for modelo in MODELOS_PERMITIDOS:
+        try:
+            url = f"{url_base}/{modelo}:generateContent?key={api_key.strip()}"
+            resp = requests.post(url, json=payload, timeout=15)
+            if resp.status_code == 200:
+                return True, f"Clave válida y activa (conectado con {modelo})."
+            elif resp.status_code in (400, 401, 403):
+                return False, f"API Key inválida o sin permisos (HTTP {resp.status_code})."
+        except Exception as e:
+            return False, f"Error de conexión: {e}"
+    return False, "No se pudo verificar la clave en este momento."
 
 
 def clasificar_con_gemini(ruta_imagen, prompt, api_key):
@@ -403,61 +402,56 @@ def procesar_carpeta(carpeta_objetivo, api_key, hilos=4, rellenar_vacias=True):
     return registros, len(videos), len(documentos)
 
 
-# --- INTERFAZ WEB PRINCIPAL ---
+# --- INTERFAZ WEB ---
 st.title("📡 Ordenador Automático de Inspección Telecom")
-st.markdown("Clasifica fotografías, videos y formatos de mantenimiento preventivo e inspecciones F17.")
+st.markdown("Clasifica fotografías, videos y formatos PDF de mantenimiento preventivo e inspecciones F17.")
 
-# Barra superior destacada para la API Key del usuario
+# SECCION SUPERIOR CENTRAL PARA LA API KEY DEL USUARIO
 with st.container(border=True):
-    col_key, col_btn = st.columns([4, 1], vertical_alignment="bottom")
+    st.subheader("🔑 1. Ingresa tu API Key de Google Gemini")
+    col_key, col_btn = st.columns([4, 1])
     with col_key:
         api_key_input = st.text_input(
-            "🔑 Paso 1: Pega tu Gemini API Key (cada usuario usa su propia clave)",
-            placeholder="AIzaSy...",
+            "Pega aquí tu clave de Google AI Studio (AIzaSy...)",
+            value=os.getenv("GEMINI_API_KEY", ""),
             type="password",
-            help="Obtén tu clave gratis en Google AI Studio (aistudio.google.com). No se guarda en el servidor."
+            label_visibility="collapsed",
+            placeholder="Pega aquí tu Gemini API Key (AIzaSy...)"
         )
     with col_btn:
-        btn_probar = st.button("Verificar Clave", use_container_width=True)
-
-    if btn_probar:
-        with st.spinner("Verificando conexión con Gemini..."):
-            es_valida, mensaje = probar_api_key(api_key_input)
-            if es_valida:
+        if st.button("Verificar Clave", use_container_width=True):
+            valida, mensaje = probar_api_key(api_key_input)
+            if valida:
                 st.success(mensaje)
             else:
                 st.error(mensaje)
 
-# Opciones avanzadas en el panel lateral
 with st.sidebar:
-    st.header("Opciones Avanzadas")
+    st.header("⚙️ Opciones Avanzadas")
     hilos_paralelos = st.slider(
         "Velocidad (Fotos simultáneas)",
         min_value=1,
         max_value=8,
         value=4,
-        help="Para lotes de 1,000 a 2,000 fotos se recomienda 4 a 6 hilos."
+        help="Para 1,000 - 2,000 fotos se recomienda 4 a 6 hilos."
     )
     rellenar_no_aplica = st.checkbox("Rellenar carpetas vacías con 'NO APLICA.jpg'", value=True)
     st.divider()
     st.caption(f"Soporte HEIC (iPhone): {'✅ Activo' if SOPORTE_HEIC else '⚠️ No instalado'}")
 
-# Pestañas de trabajo
-tab_nube, tab_local = st.tabs([
-    "☁️ Modo Subir Archivos / ZIP (Hasta 10 GB)",
-    "💻 Modo Carpeta Local (PC - Sin límite de GB)"
-])
+st.subheader("📂 2. Selecciona el método de carga")
+tab_nube, tab_local = st.tabs(["☁️ Subir Archivos o ZIP (Navegador)", "💻 Ordenar Carpeta Local (Solo PC)"])
 
 with tab_nube:
-    st.markdown("Sube uno o varios archivos **.ZIP** (o fotos/videos sueltos) de hasta **10 GB** y descarga todo ordenado.")
+    st.markdown("Sube uno o varios archivos **.ZIP** (o fotos/videos sueltos) y descarga todo ordenado.")
     archivos_subidos = st.file_uploader(
         "Selecciona archivos o paquetes ZIP",
         accept_multiple_files=True,
         type=["zip", "jpg", "jpeg", "png", "webp", "bmp", "heic", "mp4", "mov", "avi", "pdf"]
     )
-    if st.button("Clasificar y Generar ZIP", type="primary"):
-        if not api_key_input or not api_key_input.strip():
-            st.error("⚠️ Primero pega tu Gemini API Key en el recuadro superior.")
+    if st.button("🚀 Clasificar y Generar ZIP", type="primary"):
+        if not api_key_input:
+            st.error("⚠️ Primero debes pegar tu Gemini API Key en el recuadro superior.")
         elif not archivos_subidos:
             st.warning("Sube al menos un archivo o ZIP primero.")
         else:
@@ -475,7 +469,7 @@ with tab_nube:
 
             regs, n_vid, n_pdf = procesar_carpeta(tmp_dir, api_key_input, hilos_paralelos, rellenar_no_aplica)
 
-            with st.spinner("Empaquetando carpetas finales sin saturar memoria..."):
+            with st.spinner("Empaquetando carpetas finales..."):
                 with zipfile.ZipFile(tmp_zip_out, "w", zipfile.ZIP_STORED) as zf:
                     for raiz, _, files in os.walk(tmp_dir):
                         for file in files:
@@ -498,13 +492,13 @@ with tab_nube:
                 )
 
 with tab_local:
-    st.markdown("**Recomendado para 1,000 - 2,000 fotos en tu propia PC:** Ordena directo en tu disco duro en pocos minutos.")
+    st.markdown("**Solo funciona si ejecutas la app en tu propia PC:** Ordena directo en tu disco duro sin subir archivos.")
     ruta_local = st.text_input("Ruta de la carpeta con fotos:", placeholder=r"C:\Inspecciones\Site_Lima_01")
-    if st.button("Ordenar Carpeta Local", type="primary"):
-        if not api_key_input or not api_key_input.strip():
-            st.error("⚠️ Primero pega tu Gemini API Key en el recuadro superior.")
+    if st.button("🚀 Ordenar Carpeta Local", type="primary"):
+        if not api_key_input:
+            st.error("⚠️ Primero debes pegar tu Gemini API Key en el recuadro superior.")
         elif not ruta_local or not os.path.isdir(ruta_local):
-            st.error("La ruta ingresada no existe o no es una carpeta válida.")
+            st.error("La ruta ingresada no existe o no es una carpeta válida (recuerda que en la nube no puedes acceder a tu disco C:).")
         else:
             regs, n_vid, n_pdf = procesar_carpeta(ruta_local, api_key_input, hilos_paralelos, rellenar_no_aplica)
             st.write(f"**Resumen:** {len(regs)} fotos | {n_pdf} PDFs | {n_vid} videos")
