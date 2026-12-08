@@ -8,6 +8,7 @@ import requests
 import io
 import zipfile
 import tempfile
+import html
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
@@ -29,14 +30,14 @@ st.set_page_config(page_title="Ordenador Telecom IA", page_icon="📡", layout="
 
 MODELOS_PERMITIDOS = [
     "gemini-3.5-flash",
-    "gemini-3.8-flash"
+    "gemini-3.8-flash",
+    "gemini-2.5-flash"
 ]
 
 CARPETAS_DESTINO = [
     "1. F17-CARPETA DE FOTOS",
     "2. FORMATOS MP",
     "3. MANTENIMIENTO PREVENTIVO",
-    "4. VIDEOS",
     "0. PARA REVISAR"
 ]
 
@@ -107,8 +108,47 @@ ESTRUCTURA = {
 }
 
 EXTENSIONES_IMAGEN = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".heic")
-EXTENSIONES_VIDEO = (".mp4", ".mov", ".avi", ".mkv", ".wmv", ".3gp")
-EXTENSIONES_DOCUMENTO = (".pdf",)
+EXTENSIONES_DIRECTO_MP = (
+    ".mp4", ".mov", ".avi", ".mkv", ".wmv", ".3gp",
+    ".pdf",
+    ".xlsx", ".xls", ".xlsm", ".csv",
+    ".docx", ".doc"
+)
+
+
+def parsear_api_keys(texto_keys):
+    if not texto_keys:
+        return []
+    raw = texto_keys.replace(",", "\n").replace(";", "\n").splitlines()
+    claves = []
+    for k in raw:
+        limpia = k.strip().strip('"').strip("'")
+        if limpia and limpia not in claves:
+            claves.append(limpia)
+    return claves
+
+
+def probar_una_api_key(api_key):
+    url_models = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key.strip()}"
+    try:
+        r = requests.get(url_models, timeout=15)
+        if r.status_code in (401, 403):
+            return False, f"Clave inválida o sin permisos (HTTP {r.status_code})"
+        if r.status_code == 429:
+            return False, "Cuota agotada (HTTP 429)"
+        if r.status_code == 200:
+            data = r.json()
+            modelos_disp = [m.get("name", "").replace("models/", "") for m in data.get("models", [])]
+            for mod in MODELOS_PERMITIDOS:
+                if mod in modelos_disp:
+                    return True, f"Activa y lista (Modelo {mod} disponible)"
+            return True, "Activa y válida"
+    except requests.exceptions.Timeout:
+        return False, "Tiempo de espera agotado conectando con Google"
+    except Exception as e:
+        return False, f"Error de red: {str(e)[:80]}"
+
+    return False, f"Error HTTP {r.status_code}"
 
 
 def normalizar_texto(texto):
@@ -116,46 +156,11 @@ def normalizar_texto(texto):
     return " ".join(texto.lower().strip().split())
 
 
-def extraer_lista_claves(texto_claves):
-    """Extrae claves separadas por comas, espacios o saltos de linea, sin duplicados."""
-    if not texto_claves:
-        return []
-    reemplazado = texto_claves.replace(",", "\n").replace(";", "\n")
-    claves = []
-    for linea in reemplazado.splitlines():
-        c = linea.strip().strip('"').strip("'")
-        if c and c not in claves:
-            claves.append(c)
-    return claves
-
-
-def probar_api_key(api_key):
-    """Verifica si la API Key es valida haciendo una consulta minima."""
-    url_base = "https://generativelanguage.googleapis.com/v1beta/models"
-    payload = {
-        "contents": [{"parts": [{"text": "Responde solo: OK"}]}],
-        "generationConfig": {"maxOutputTokens": 10}
-    }
-    for modelo in MODELOS_PERMITIDOS:
-        url = f"{url_base}/{modelo}:generateContent?key={api_key.strip()}"
-        try:
-            resp = requests.post(url, json=payload, timeout=15)
-            if resp.status_code == 200:
-                return True, f"Activa ({modelo})"
-            elif resp.status_code in (401, 403):
-                return False, "Clave inválida o sin permisos"
-            elif resp.status_code == 429:
-                return True, "Válida, pero actualmente con límite de cuota (429)"
-        except Exception as e:
-            return False, f"Error de conexión: {e}"
-    return False, "No se pudo validar con los modelos configurados"
-
-
 def crear_estructura_carpetas(carpeta_base):
     mapa_rutas, mapa_normalizado, mapa_subcarpetas_simples = {}, {}, {}
     todas_subcarpetas = []
 
-    for c in ["0. PARA REVISAR", "2. FORMATOS MP", "4. VIDEOS"]:
+    for c in ["0. PARA REVISAR", "2. FORMATOS MP"]:
         os.makedirs(os.path.join(carpeta_base, c), exist_ok=True)
 
     mapa_rutas["2. FORMATOS MP"] = os.path.join(carpeta_base, "2. FORMATOS MP")
@@ -233,12 +238,11 @@ def preparar_imagen_base64(ruta_imagen):
         return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
-def clasificar_con_gemini(ruta_imagen, prompt, lista_claves, indice_inicio=0):
-    """Clasifica la imagen rotando automaticamente entre las API Keys disponibles si alguna se agota."""
+def clasificar_con_rotacion_keys(ruta_imagen, prompt, lista_keys, indice_inicial=0):
     try:
         b64_data = preparar_imagen_base64(ruta_imagen)
     except Exception:
-        return ruta_imagen, "REVISAR", "Error de lectura", indice_inicio
+        return ruta_imagen, "REVISAR", "Error de lectura"
 
     payload = {
         "contents": [{
@@ -251,28 +255,27 @@ def clasificar_con_gemini(ruta_imagen, prompt, lista_claves, indice_inicio=0):
     }
 
     url_base = "https://generativelanguage.googleapis.com/v1beta/models"
-    total_claves = len(lista_claves)
-    claves_invalidas = 0
+    total_keys = len(lista_keys)
+    keys_invalidas = 0
 
-    for offset in range(total_claves):
-        idx_clave = (indice_inicio + offset) % total_claves
-        clave_actual = lista_claves[idx_clave]
-        etiqueta_clave = f"Clave #{idx_clave + 1}"
+    for offset in range(total_keys):
+        idx_actual = (indice_inicial + offset) % total_keys
+        api_key = lista_keys[idx_actual]
+        etiqueta_key = f"Key #{idx_actual + 1}"
 
         for modelo in MODELOS_PERMITIDOS:
-            url = f"{url_base}/{modelo}:generateContent?key={clave_actual}"
+            url = f"{url_base}/{modelo}:generateContent?key={api_key.strip()}"
             try:
                 resp = requests.post(url, json=payload, timeout=45)
                 if resp.status_code != 200:
                     if resp.status_code in (401, 403):
-                        claves_invalidas += 1
-                        break  # Pasa inmediatamente a la siguiente API Key
-                    elif resp.status_code == 400:
-                        return ruta_imagen, "REVISAR", "Imagen no procesable", idx_clave
-                    elif resp.status_code == 429:
-                        # Cuota o tokens agotados en esta clave -> salta a la siguiente clave
+                        keys_invalidas += 1
                         break
-                    time.sleep(1.5)
+                    elif resp.status_code == 400:
+                        return ruta_imagen, "REVISAR", "Imagen no procesable"
+                    elif resp.status_code == 429:
+                        break
+                    time.sleep(1)
                     continue
 
                 data = resp.json()
@@ -288,15 +291,15 @@ def clasificar_con_gemini(ruta_imagen, prompt, lista_claves, indice_inicio=0):
                 lineas = [l.strip() for l in texto_final.splitlines() if l.strip()]
                 resultado = lineas[0].strip('"').strip("'") if lineas else ""
                 if resultado:
-                    return ruta_imagen, resultado, f"{modelo} ({etiqueta_clave})", idx_clave
+                    return ruta_imagen, resultado, f"{modelo} ({etiqueta_key})"
                 break
             except Exception:
-                time.sleep(1.5)
+                time.sleep(1)
 
-    if claves_invalidas == total_claves:
-        return ruta_imagen, "ERROR_KEY", "Todas las API Keys ingresadas son inválidas (HTTP 401/403).", indice_inicio
+    if keys_invalidas == total_keys:
+        return ruta_imagen, "ERROR_KEY", "Todas las API Keys ingresadas son inválidas o fueron bloqueadas."
 
-    return ruta_imagen, "SATURADO", "Cuota agotada en todas las claves", indice_inicio
+    return ruta_imagen, "SATURADO", "Cuota agotada en todas las claves"
 
 
 def mover_sin_sobrescribir(origen, carpeta_destino):
@@ -318,18 +321,53 @@ def mover_sin_sobrescribir(origen, carpeta_destino):
     shutil.move(origen, destino)
 
 
+def cargar_fuente_grande(tamano=185):
+    rutas_fuentes = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+        "C:\\Windows\\Fonts\\arialbd.ttf",
+        "arialbd.ttf",
+        "arial.ttf"
+    ]
+    for ruta in rutas_fuentes:
+        try:
+            return ImageFont.truetype(ruta, tamano)
+        except Exception:
+            continue
+    try:
+        return ImageFont.load_default(size=tamano)
+    except TypeError:
+        return ImageFont.load_default()
+
+
 def rellenar_carpetas_vacias(carpeta_base, todas_subcarpetas):
     ruta_plantilla = os.path.join(carpeta_base, "NO APLICA.jpg")
-    if not os.path.exists(ruta_plantilla):
-        img = Image.new("RGB", (800, 560), color=(255, 255, 255))
-        draw = ImageDraw.Draw(img)
-        try:
-            font = ImageFont.truetype("arialbd.ttf", 110)
-        except Exception:
-            font = ImageFont.load_default()
-        draw.text((140, 140), "NO", fill=(225, 25, 25), font=font)
-        draw.text((140, 290), "APLICA", fill=(225, 25, 25), font=font)
-        img.save(ruta_plantilla, format="JPEG", quality=90)
+    ancho, alto = 1000, 700
+    img = Image.new("RGB", (ancho, alto), color=(255, 255, 255))
+    draw = ImageDraw.Draw(img)
+
+    # Marco rojo grueso alrededor de la tarjeta
+    draw.rectangle([25, 25, ancho - 25, alto - 25], outline=(220, 30, 30), width=14)
+
+    font = cargar_fuente_grande(185)
+
+    # Centrar "NO" y "APLICA" con precision
+    bbox_no = draw.textbbox((0, 0), "NO", font=font)
+    w_no = bbox_no[2] - bbox_no[0]
+    h_no = bbox_no[3] - bbox_no[1]
+
+    bbox_ap = draw.textbbox((0, 0), "APLICA", font=font)
+    w_ap = bbox_ap[2] - bbox_ap[0]
+    h_ap = bbox_ap[3] - bbox_ap[1]
+
+    espacio_vertical = 45
+    alto_total = h_no + espacio_vertical + h_ap
+    y_inicio = (alto - alto_total) // 2 - 15
+
+    draw.text(((ancho - w_no) // 2, y_inicio), "NO", fill=(220, 30, 30), font=font)
+    draw.text(((ancho - w_ap) // 2, y_inicio + h_no + espacio_vertical), "APLICA", fill=(220, 30, 30), font=font)
+    img.save(ruta_plantilla, format="JPEG", quality=92)
 
     for subcarpeta in todas_subcarpetas:
         if len(os.listdir(subcarpeta)) == 0:
@@ -357,9 +395,202 @@ def extraer_zip_seguro(archivo_zip, carpeta_destino):
                 shutil.copyfileobj(fuente, destino)
 
 
-def procesar_carpeta(carpeta_objetivo, lista_claves, hilos=4, rellenar_vacias=True):
+def render_panel_futurista(contenedor, stats):
+    total_lote = max(stats["total_lote"], 1)
+    procesados = stats["procesados"]
+    pendientes = max(stats["total_lote"] - procesados, 0)
+    pct = int((procesados / total_lote) * 100)
+    activo = stats["en_proceso"]
+
+    pulse_cls = "pulse-core" if activo else ""
+    glow_f17 = "card-active" if stats["f17"] > 0 else ""
+    glow_mp = "card-active" if stats["mp"] > 0 else ""
+    glow_prev = "card-active" if stats["preventivo"] > 0 else ""
+    glow_rev = "card-active" if stats["revisar"] > 0 else ""
+    archivo_actual = html.escape(stats.get("ultimo_archivo", "En espera..."))
+
+    html_panel = f"""
+    <style>
+    @keyframes pulseGlow {{
+        0% {{ box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.2); }}
+        50% {{ box-shadow: 0 0 28px rgba(0, 240, 255, 0.85), inset 0 0 16px rgba(0, 240, 255, 0.5); }}
+        100% {{ box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.2); }}
+    }}
+    .cyber-board {{
+        background: radial-gradient(circle at 50% 45%, #112229 0%, #0a1014 85%);
+        border: 1px solid #1e3a44;
+        border-radius: 16px;
+        padding: 24px 20px;
+        color: #e2f1f8;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        margin: 12px 0 18px 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+    }}
+    .cyber-grid {{
+        display: grid;
+        grid-template-columns: 1fr 180px 1.25fr;
+        align-items: center;
+        gap: 16px;
+    }}
+    .node-card {{
+        background: rgba(16, 28, 34, 0.85);
+        border: 1px solid #243b44;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.25s ease;
+    }}
+    .node-card:last-child {{ margin-bottom: 0; }}
+    .card-active {{
+        border-color: #00e676;
+        background: linear-gradient(90deg, rgba(0, 230, 118, 0.12) 0%, rgba(16, 28, 34, 0.9) 100%);
+        box-shadow: 0 0 15px rgba(0, 230, 118, 0.2);
+    }}
+    .dot-cyan {{ height: 9px; width: 9px; background: #00f0ff; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px #00f0ff; }}
+    .dot-green {{ height: 9px; width: 9px; background: #00e676; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px #00e676; }}
+    .dot-amber {{ height: 9px; width: 9px; background: #ffab00; border-radius: 50%; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px #ffab00; }}
+    .node-title {{ font-weight: 600; font-size: 0.92rem; color: #f0f8ff; }}
+    .node-sub {{ font-size: 0.75rem; color: #7f9ba6; margin-top: 2px; }}
+    .node-badge {{
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #00f0ff;
+        background: rgba(0, 240, 255, 0.1);
+        padding: 3px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 240, 255, 0.25);
+    }}
+    .card-active .node-badge {{
+        color: #00e676;
+        background: rgba(0, 230, 118, 0.15);
+        border-color: rgba(0, 230, 118, 0.4);
+    }}
+    .core-box {{
+        background: linear-gradient(145deg, #0f252e, #09151a);
+        border: 2px solid #00f0ff;
+        border-radius: 16px;
+        padding: 18px 10px;
+        text-align: center;
+        position: relative;
+    }}
+    .pulse-core {{ animation: pulseGlow 1.6s infinite; }}
+    .core-label {{ font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: #00f0ff; font-weight: 700; }}
+    .core-pct {{ font-size: 1.75rem; font-weight: 800; color: #ffffff; margin: 4px 0; text-shadow: 0 0 10px rgba(0,240,255,0.6); }}
+    .core-status {{ font-size: 0.72rem; color: #8ab4c4; }}
+    .metrics-bar {{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #1b313a;
+    }}
+    .m-label {{ font-size: 0.78rem; color: #7f9ba6; }}
+    .m-val {{ font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-top: 2px; }}
+    .progress-wrap {{ margin-top: 14px; }}
+    .progress-head {{ display: flex; justify-content: space-between; font-size: 0.8rem; color: #9bb7c4; margin-bottom: 6px; }}
+    .progress-track {{ width: 100%; height: 9px; background: #142229; border-radius: 99px; overflow: hidden; border: 1px solid #223842; }}
+    .progress-fill {{
+        height: 100%;
+        width: {pct}%;
+        background: linear-gradient(90deg, #00b0ff 0%, #00e676 100%);
+        box-shadow: 0 0 12px rgba(0, 230, 118, 0.7);
+        transition: width 0.3s ease;
+    }}
+    </style>
+
+    <div class="cyber-board">
+        <div class="cyber-grid">
+            <div>
+                <div class="node-card">
+                    <div>
+                        <div class="node-title"><span class="dot-cyan"></span>Fotos de sitio</div>
+                        <div class="node-sub">{stats['in_fotos']} arch. detectados</div>
+                    </div>
+                    <div class="node-badge">{stats['in_fotos']}</div>
+                </div>
+                <div class="node-card">
+                    <div>
+                        <div class="node-title"><span class="dot-cyan"></span>Videos, PDF y Excel</div>
+                        <div class="node-sub">{stats['in_directos']} arch. directos a MP</div>
+                    </div>
+                    <div class="node-badge">{stats['in_directos']}</div>
+                </div>
+            </div>
+
+            <div class="core-box {pulse_cls}">
+                <div class="core-label">IA Clasificador</div>
+                <div class="core-pct">{pct} %</div>
+                <div class="core-status">{'⚡ Procesando...' if activo else '✅ Completado'}</div>
+            </div>
+
+            <div>
+                <div class="node-card {glow_f17}">
+                    <div>
+                        <div class="node-title"><span class="dot-green"></span>1. F17-Carpeta de Fotos</div>
+                        <div class="node-sub">Actas F17, torres, equipos y vistas</div>
+                    </div>
+                    <div class="node-badge">{stats['f17']}</div>
+                </div>
+                <div class="node-card {glow_mp}">
+                    <div>
+                        <div class="node-title"><span class="dot-green"></span>2. Formatos MP</div>
+                        <div class="node-sub">Videos, PDFs, Excel y formatos firmados</div>
+                    </div>
+                    <div class="node-badge">{stats['mp']}</div>
+                </div>
+                <div class="node-card {glow_prev}">
+                    <div>
+                        <div class="node-title"><span class="dot-green"></span>3. Mantenimiento Preventivo</div>
+                        <div class="node-sub">EPPs, mediciones, limpieza y torque</div>
+                    </div>
+                    <div class="node-badge">{stats['preventivo']}</div>
+                </div>
+                <div class="node-card {glow_rev}">
+                    <div>
+                        <div class="node-title"><span class="dot-amber"></span>0. Para Revisar</div>
+                        <div class="node-sub">Archivos sin coincidencia exacta</div>
+                    </div>
+                    <div class="node-badge">{stats['revisar']}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="metrics-bar">
+            <div>
+                <div class="m-label">Clasificados</div>
+                <div class="m-val">{procesados}</div>
+            </div>
+            <div>
+                <div class="m-label">Pendientes</div>
+                <div class="m-val">{pendientes}</div>
+            </div>
+            <div>
+                <div class="m-label">Avance lote</div>
+                <div class="m-val">{pct} %</div>
+            </div>
+        </div>
+
+        <div class="progress-wrap">
+            <div class="progress-head">
+                <span>Progreso de organización del sitio · <strong style="color:#00f0ff;">{archivo_actual}</strong></span>
+                <span>{procesados} de {stats['total_lote']} archivos</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+    """
+    contenedor.markdown(html_panel, unsafe_allow_html=True)
+
+
+def procesar_carpeta(carpeta_objetivo, lista_keys, hilos=4, rellenar_vacias=True):
     mapa_rutas, mapa_normalizado, mapa_subcarpetas_simples, todas_subcarpetas = crear_estructura_carpetas(carpeta_objetivo)
-    fotos, videos, documentos = [], [], []
+    fotos, archivos_directos_mp = [], []
 
     for raiz, dirs, archivos in os.walk(carpeta_objetivo):
         if raiz == carpeta_objetivo:
@@ -371,134 +602,156 @@ def procesar_carpeta(carpeta_objetivo, lista_claves, hilos=4, rellenar_vacias=Tr
             ext = os.path.splitext(archivo)[1].lower()
             if ext in EXTENSIONES_IMAGEN:
                 fotos.append(ruta_completa)
-            elif ext in EXTENSIONES_VIDEO:
-                videos.append(ruta_completa)
-            elif ext in EXTENSIONES_DOCUMENTO:
-                documentos.append(ruta_completa)
+            elif ext in EXTENSIONES_DIRECTO_MP:
+                archivos_directos_mp.append(ruta_completa)
 
-    for v in videos:
-        mover_sin_sobrescribir(v, os.path.join(carpeta_objetivo, "4. VIDEOS"))
-    for d in documentos:
-        mover_sin_sobrescribir(d, os.path.join(carpeta_objetivo, "2. FORMATOS MP"))
+    registros = []
+    carpeta_mp = os.path.join(carpeta_objetivo, "2. FORMATOS MP")
+    for item_mp in archivos_directos_mp:
+        nombre_mp = os.path.basename(item_mp)
+        mover_sin_sobrescribir(item_mp, carpeta_mp)
+        registros.append({"Archivo": nombre_mp, "Destino": "2. FORMATOS MP", "Motor": "Regla directa (Video/PDF/Excel)"})
+
+    total_fotos = len(fotos)
+    total_lote = total_fotos + len(archivos_directos_mp)
+
+    stats = {
+        "in_fotos": total_fotos,
+        "in_directos": len(archivos_directos_mp),
+        "total_lote": total_lote,
+        "procesados": len(archivos_directos_mp),
+        "f17": 0,
+        "mp": len(archivos_directos_mp),
+        "preventivo": 0,
+        "revisar": 0,
+        "en_proceso": total_fotos > 0,
+        "ultimo_archivo": "Iniciando análisis con IA..." if total_fotos > 0 else "Archivos directos ordenados"
+    }
+
+    panel_futurista = st.empty()
+    render_panel_futurista(panel_futurista, stats)
 
     prompt = construir_prompt()
     carpeta_revisar = os.path.join(carpeta_objetivo, "0. PARA REVISAR")
-    registros = []
-    total_fotos = len(fotos)
 
     if total_fotos > 0:
-        barra = st.progress(0)
-        estado = st.empty()
-        completadas = 0
-        error_fatal = False
-
         with ThreadPoolExecutor(max_workers=hilos) as executor:
-            # Distribuye el indice inicial entre las claves para balancear carga y rotar si alguna se agota
             futuros = {
-                executor.submit(clasificar_con_gemini, f, prompt, lista_claves, i % len(lista_claves)): f
+                executor.submit(clasificar_con_rotacion_keys, f, prompt, lista_keys, i): f
                 for i, f in enumerate(fotos)
             }
             for futuro in as_completed(futuros):
-                ruta_foto, ruta_ia, info, _ = futuro.result()
+                ruta_foto, ruta_ia, info = futuro.result()
                 nombre = os.path.basename(ruta_foto)
-                completadas += 1
+                stats["procesados"] += 1
+                stats["ultimo_archivo"] = nombre
 
                 if ruta_ia == "ERROR_KEY":
                     st.error(info)
-                    error_fatal = True
                     executor.shutdown(wait=False, cancel_futures=True)
                     break
 
                 if ruta_ia == "SATURADO":
-                    registros.append({"Archivo": nombre, "Destino": "Pendiente (Cuota agotada)", "Detalle": info})
+                    stats["revisar"] += 1
+                    registros.append({"Archivo": nombre, "Destino": "Pendiente (Cuota agotada)", "Motor": info})
                 else:
                     carpeta_final = buscar_carpeta_destino(
                         ruta_ia, mapa_rutas, mapa_normalizado, mapa_subcarpetas_simples, carpeta_revisar
                     )
                     mover_sin_sobrescribir(ruta_foto, carpeta_final)
                     relativa = os.path.relpath(carpeta_final, carpeta_objetivo)
-                    registros.append({"Archivo": nombre, "Destino": relativa, "Detalle": info})
+                    registros.append({"Archivo": nombre, "Destino": relativa, "Motor": info})
 
-                barra.progress(completadas / total_fotos)
-                if completadas % 5 == 0 or completadas == total_fotos:
-                    estado.info(f"Procesando lote masivo: **{completadas} / {total_fotos}** fotos clasificadas...")
+                    if relativa.startswith("1. F17"):
+                        stats["f17"] += 1
+                    elif relativa.startswith("2. FORMATOS MP"):
+                        stats["mp"] += 1
+                    elif relativa.startswith("3. MANTENIMIENTO"):
+                        stats["preventivo"] += 1
+                    else:
+                        stats["revisar"] += 1
 
-        if not error_fatal:
-            estado.success(f"¡Lote completado! ({completadas} fotos analizadas)")
+                if stats["procesados"] % 2 == 0 or stats["procesados"] == total_lote:
+                    render_panel_futurista(panel_futurista, stats)
+
+    stats["en_proceso"] = False
+    stats["ultimo_archivo"] = "Lote finalizado"
+    render_panel_futurista(panel_futurista, stats)
 
     if rellenar_vacias:
         rellenar_carpetas_vacias(carpeta_objetivo, todas_subcarpetas)
 
-    return registros, len(videos), len(documentos)
+    return registros, len(archivos_directos_mp)
 
 
 # --- INTERFAZ WEB ---
 st.title("📡 Ordenador Automático de Inspección Telecom")
-st.caption("Clasifica fotografías, videos y formatos PDF de mantenimiento preventivo e inspecciones F17.")
+st.markdown("Clasifica fotografías, videos, PDFs y archivos Excel de mantenimiento preventivo e inspecciones F17.")
 
-# SECCION SUPERIOR: API KEYS MULTIPLES
 with st.container(border=True):
     st.subheader("🔑 1. Ingresa tus API Keys de Google Gemini (Rotación Automática)")
-    st.caption("Puedes pegar **1, 2, 3 o más claves** (una por línea o separadas por coma). Si una agota sus tokens/cuota, saltará automáticamente a la siguiente.")
-    col_key, col_btn = st.columns([4, 1])
+    st.caption("Puedes pegar 1, 2, 3 o más claves (una por línea o separadas por coma). Si una agota sus tokens/cuota, saltará automáticamente a la siguiente.")
+    col_key, col_btn = st.columns([4, 1], vertical_alignment="bottom")
     with col_key:
-        api_keys_texto = st.text_area(
-            "API Keys de Google Gemini",
+        api_keys_raw = st.text_area(
+            "Claves API",
             value=os.getenv("GEMINI_API_KEY", ""),
             placeholder="AIzaSyClave1...\nAIzaSyClave2...\nAIzaSyClave3...",
             height=95,
             label_visibility="collapsed"
         )
     with col_btn:
-        st.write("")
-        if st.button("Verificar Claves", use_container_width=True):
-            claves_detectadas = extraer_lista_claves(api_keys_texto)
-            if not claves_detectadas:
-                st.warning("Pega al menos una clave primero.")
-            else:
-                for idx_c, c_val in enumerate(claves_detectadas, start=1):
-                    with st.spinner(f"Probando Clave #{idx_c}..."):
-                        ok, msg = probar_api_key(c_val)
-                        if ok:
-                            st.success(f"Clave #{idx_c}: {msg}")
-                        else:
-                            st.error(f"Clave #{idx_c}: {msg}")
+        verificar_btn = st.button("Verificar Claves", use_container_width=True)
+
+    lista_claves = parsear_api_keys(api_keys_raw)
+
+    if verificar_btn:
+        if not lista_claves:
+            st.warning("Pega al menos una API Key en el recuadro.")
+        else:
+            for idx_k, k_val in enumerate(lista_claves, start=1):
+                with st.spinner(f"Probando Clave #{idx_k}..."):
+                    ok, msg = probar_una_api_key(k_val)
+                    if ok:
+                        st.success(f"Clave #{idx_k}: {msg}")
+                    else:
+                        st.error(f"Clave #{idx_k}: {msg}")
 
 with st.sidebar:
-    st.header("⚙️ Opciones Avanzadas")
+    st.header("⚙️ Ajustes de Rendimiento")
+    if lista_claves:
+        st.info(f"🔑 **{len(lista_claves)}** API Key(s) listas para rotar.")
     hilos_paralelos = st.slider(
         "Velocidad (Fotos simultáneas)",
         min_value=1,
         max_value=8,
         value=4,
-        help="Con 2 o 3 claves puedes subir a 5 o 6 fotos simultáneas sin saturar."
+        help="Para 1,000 - 2,000 fotos se recomienda 4 a 6 hilos."
     )
     rellenar_no_aplica = st.checkbox("Rellenar carpetas vacías con 'NO APLICA.jpg'", value=True)
     st.divider()
     st.caption(f"Soporte HEIC (iPhone): {'✅ Activo' if SOPORTE_HEIC else '⚠️ No instalado'}")
 
-st.subheader("📂 2. Selecciona el método de carga")
+st.subheader("📁 2. Selecciona el método de carga")
 tab_nube, tab_local = st.tabs(["☁️ Subir Archivos o ZIP (Navegador)", "💻 Ordenar Carpeta Local (Solo PC)"])
 
 with tab_nube:
-    st.markdown("Sube tus fotos, videos, PDFs o paquetes **.ZIP** (hasta 10 GB en local) y descarga todo ordenado.")
+    st.markdown("Sube tus fotos, videos, PDFs, Excel o paquetes **.ZIP** (hasta 10 GB en local) y descarga todo ordenado.")
     archivos_subidos = st.file_uploader(
         "Selecciona archivos o paquetes ZIP",
         accept_multiple_files=True,
-        type=["zip", "jpg", "jpeg", "png", "webp", "bmp", "heic", "mp4", "mov", "avi", "pdf"]
+        type=["zip", "jpg", "jpeg", "png", "webp", "bmp", "heic", "mp4", "mov", "avi", "mkv", "pdf", "xlsx", "xls", "csv", "docx"]
     )
     if st.button("🚀 Clasificar y Generar ZIP", type="primary"):
-        lista_claves = extraer_lista_claves(api_keys_texto)
         if not lista_claves:
-            st.error("⚠️ Debes ingresar al menos una Gemini API Key en el paso 1.")
+            st.error("Primero pega al menos una Gemini API Key en el paso 1.")
         elif not archivos_subidos:
-            st.warning("Sube al menos un archivo o paquete ZIP primero.")
+            st.warning("Sube al menos un archivo o ZIP primero.")
         else:
-            st.info(f"Iniciando clasificación con **{len(lista_claves)} API Key(s)** configuradas...")
             tmp_dir = tempfile.mkdtemp()
             tmp_zip_out = tempfile.NamedTemporaryFile(delete=False, suffix=".zip").name
 
-            with st.spinner("Extrayendo archivos en espacio temporal..."):
+            with st.spinner("Extrayendo archivos en disco temporal..."):
                 for up in archivos_subidos:
                     if up.name.lower().endswith(".zip"):
                         extraer_zip_seguro(up, tmp_dir)
@@ -507,19 +760,23 @@ with tab_nube:
                         with open(ruta_guardado, "wb") as f:
                             f.write(up.getbuffer())
 
-            regs, n_vid, n_pdf = procesar_carpeta(tmp_dir, lista_claves, hilos_paralelos, rellenar_no_aplica)
+            regs, n_directos = procesar_carpeta(tmp_dir, lista_claves, hilos_paralelos, rellenar_no_aplica)
 
-            with st.spinner("Empaquetando carpetas finales..."):
+            with st.spinner("Empaquetando todas las carpetas en ZIP..."):
                 with zipfile.ZipFile(tmp_zip_out, "w", zipfile.ZIP_STORED) as zf:
-                    for raiz, _, files in os.walk(tmp_dir):
+                    for raiz, dirs, files in os.walk(tmp_dir):
+                        for d in dirs:
+                            dir_full = os.path.join(raiz, d)
+                            arc_dir = os.path.relpath(dir_full, tmp_dir).replace("\\", "/") + "/"
+                            zf.writestr(arc_dir, "")
                         for file in files:
                             if file == "NO APLICA.jpg" and raiz == tmp_dir:
                                 continue
                             full_path = os.path.join(raiz, file)
-                            arcname = os.path.relpath(full_path, tmp_dir)
+                            arcname = os.path.relpath(full_path, tmp_dir).replace("\\", "/")
                             zf.write(full_path, arcname)
 
-            st.write(f"**Resumen:** {len(regs)} fotos | {n_pdf} PDFs | {n_vid} videos")
+            st.success(f"¡Proceso finalizado! {len(regs)} archivos organizados ({n_directos} enviados directo a 2. FORMATOS MP).")
             if regs:
                 st.dataframe(regs, use_container_width=True)
 
@@ -528,21 +785,20 @@ with tab_nube:
                     label="📥 Descargar Inspección Ordenada (.ZIP)",
                     data=f_zip,
                     file_name="Inspeccion_Ordenada.zip",
-                    mime="application/zip"
+                    mime="application/zip",
+                    type="primary"
                 )
 
 with tab_local:
     st.markdown("**Solo funciona si ejecutas la app en tu propia PC:** Ordena directo en tu disco duro sin subir archivos.")
     ruta_local = st.text_input("Ruta de la carpeta con fotos:", placeholder=r"C:\Inspecciones\Site_Lima_01")
     if st.button("🚀 Ordenar Carpeta Local", type="primary"):
-        lista_claves = extraer_lista_claves(api_keys_texto)
         if not lista_claves:
-            st.error("⚠️ Debes ingresar al menos una Gemini API Key en el paso 1.")
+            st.error("Primero pega al menos una Gemini API Key en el paso 1.")
         elif not ruta_local or not os.path.isdir(ruta_local):
-            st.error("La ruta ingresada no existe o no es una carpeta válida (recuerda que en la nube no puede leer tu disco local).")
+            st.error("La ruta ingresada no existe o no es una carpeta válida (si estás en Streamlit Cloud, usa la pestaña 'Subir Archivos o ZIP').")
         else:
-            st.info(f"Iniciando clasificación con **{len(lista_claves)} API Key(s)** configuradas...")
-            regs, n_vid, n_pdf = procesar_carpeta(ruta_local, lista_claves, hilos_paralelos, rellenar_no_aplica)
-            st.write(f"**Resumen:** {len(regs)} fotos | {n_pdf} PDFs | {n_vid} videos")
+            regs, n_directos = procesar_carpeta(ruta_local, lista_claves, hilos_paralelos, rellenar_no_aplica)
+            st.success(f"¡Carpeta local ordenada! {len(regs)} archivos procesados ({n_directos} directos a 2. FORMATOS MP).")
             if regs:
                 st.dataframe(regs, use_container_width=True)
